@@ -8,6 +8,7 @@ Trợ lý AI cho giáo viên phổ thông, ưu tiên tiểu học (Toán, Tiến
 | [02 · Đặc tả](02-dac-ta.md) | Kiến trúc, dữ liệu, phân quyền, quy tắc nghiệp vụ (BR-xx), AI, xuất file, API, bảo mật |
 | [03 · Kế hoạch](03-ke-hoach.md) | Lộ trình V1 → V2 → V3, lý do giữ kiến trúc HOLO thay vì Electron, rủi ro |
 | [04 · Cài đặt trên VPS](04-cai-dat-vps.md) | Docker + Caddy HTTPS, cấu hình, cập nhật, sao lưu và khôi phục, Ollama |
+| [Hướng dẫn trong ứng dụng](onboarding.md) | Product Tour: hành trình 10 màn theo việc của giáo viên, checklist người mới, kiểm thử e2e |
 | [Ghi chú phát hành](release-notes/) | Thay đổi từng phiên bản |
 
 ## Các điểm đã chốt cho bản 0.1.0 (19/12/2026)
