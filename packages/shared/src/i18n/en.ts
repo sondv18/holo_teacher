@@ -651,4 +651,7 @@ export const EN: Record<string, string> = {
   // Bổ sung
   'Giáo viên chỉ thấy giáo án, câu hỏi, đề, phiếu, tài liệu và lớp của mình; quản trị thấy tất cả. Chương trình dùng chung.': 'Teachers see only their own lesson plans, questions, tests, worksheets, documents and classes; administrators see everything. The curriculum is shared.',
   'Giáo viên (chỉ thấy tài liệu của mình)': 'Teacher (sees own materials only)',
+
+  // Bổ sung
+  'Hướng dẫn': 'Guide',
 };

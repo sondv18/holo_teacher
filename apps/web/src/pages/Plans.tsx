@@ -34,10 +34,10 @@ export default function Plans() {
         actions={
           <>
             <Link to="/plans/new">
-              <Button variant="outline">{t('+ Soạn từ mẫu trống')}</Button>
+              <Button data-tour="plans-new" variant="outline">{t('+ Soạn từ mẫu trống')}</Button>
             </Link>
             <Link to="/plans/new?ai=1">
-              <Button variant="ai">
+              <Button data-tour="plans-ai" variant="ai">
                 <Sparkles size={16} /> {t('AI soạn giáo án')}
               </Button>
             </Link>
@@ -45,6 +45,7 @@ export default function Plans() {
         }
       />
       <Tabs
+        tour="plans-tabs"
         value={tab}
         onChange={setTab}
         items={[

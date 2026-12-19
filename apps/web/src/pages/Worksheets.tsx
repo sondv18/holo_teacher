@@ -24,10 +24,10 @@ export default function Worksheets() {
         actions={
           <>
             <Link to="/worksheets/new">
-              <Button variant="outline">{t('+ Tạo phiếu')}</Button>
+              <Button data-tour="ws-new" variant="outline">{t('+ Tạo phiếu')}</Button>
             </Link>
             <Link to="/worksheets/new?ai=1">
-              <Button variant="ai">
+              <Button data-tour="ws-ai" variant="ai">
                 <Sparkles size={16} /> {t('AI tạo phiếu')}
               </Button>
             </Link>

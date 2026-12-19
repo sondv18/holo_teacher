@@ -10,8 +10,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@teacher/shared": "workspace:*",
     "@tanstack/react-query": "^5.90.0",
+    "@teacher/shared": "workspace:*",
+    "driver.js": "^1.14.0",
     "lucide-react": "^0.540.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

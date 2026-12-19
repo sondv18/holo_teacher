@@ -35,7 +35,7 @@ export default function Exams() {
         subtitle={t('Lập ma trận, lấy câu từ ngân hàng, sinh nhiều mã đề có đảo câu và đáp án.')}
         actions={
           <Link to="/exams/new">
-            <Button>{t('+ Tạo đề')}</Button>
+            <Button data-tour="exams-new">{t('+ Tạo đề')}</Button>
           </Link>
         }
       />

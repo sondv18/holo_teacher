@@ -24,6 +24,7 @@ import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { useAiMode } from '../lib/ai.ts';
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'ai' | 'users' | 'usage' | 'appearance' | 'account' | 'about';
 
@@ -48,11 +49,16 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title={t('Cài đặt')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <Tabs tour="settings-tabs" value={tab} onChange={setTab} items={items} />
       {tab === 'ai' && <AiProviders />}
       {tab === 'users' && <Users />}
       {tab === 'usage' && <Usage />}
-      {tab === 'appearance' && <Appearance />}
+      {tab === 'appearance' && (
+        <div className="space-y-4">
+          <Appearance />
+          <OnboardingSettingsCard />
+        </div>
+      )}
       {tab === 'account' && <Account />}
       {tab === 'about' && (
         <Card title={t('Điều khoản sử dụng và miễn trừ trách nhiệm')}>
@@ -79,7 +85,7 @@ function AiModeCard() {
   };
   if (!q.data) return null;
   return (
-    <Card title={t('Chế độ AI')}>
+    <Card tour="settings-ai-mode" title={t('Chế độ AI')}>
       <div className="grid gap-3 md:grid-cols-3">
         {AI_MODES.map((m) => (
           <label key={m.id} className={`cursor-pointer rounded-lg border p-3 text-sm ${q.data.mode === m.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200'}`}>
@@ -112,7 +118,7 @@ function AiProviders() {
   return (
     <div className="space-y-4">
       <AiModeCard />
-      <Card title={t('Nhà cung cấp AI')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm AI')}</Button>}>
+      <Card tour="settings-ai-providers" title={t('Nhà cung cấp AI')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm AI')}</Button>}>
         <p className="mb-3 text-sm text-slate-500">
           {t('Key được mã hóa và chỉ nằm trên máy chủ; giáo viên dùng AI mà không thấy key. Chế độ online dùng nhà cung cấp có key, chế độ offline dùng Ollama trên máy này.')}
         </p>

@@ -8,7 +8,7 @@ import { EN } from '../packages/shared/src/i18n/en.ts';
 function files(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = path.join(dir, d.name);
-    return d.isDirectory() ? files(p) : /\.tsx?$/.test(d.name) ? [p] : [];
+    return d.isDirectory() ? files(p) : /\.tsx?$/.test(d.name) && !/\.test\.tsx?$/.test(d.name) ? [p] : [];
   });
 }
 

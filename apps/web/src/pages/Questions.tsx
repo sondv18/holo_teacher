@@ -90,17 +90,17 @@ export default function Questions() {
         title={t('Ngân hàng câu hỏi')}
         actions={
           <>
-            <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Button data-tour="questions-import" variant="outline" onClick={() => setImportOpen(true)}>
               <Upload size={16} /> {t('Nhập Excel / Word')}
             </Button>
-            <Button variant="ai" onClick={() => (canAi ? setAiOpen(true) : toast(t('Chọn một bài học ở bộ lọc để AI tạo câu hỏi theo bài'), 'info'))}>
+            <Button data-tour="questions-ai" variant="ai" onClick={() => (canAi ? setAiOpen(true) : toast(t('Chọn một bài học ở bộ lọc để AI tạo câu hỏi theo bài'), 'info'))}>
               <Sparkles size={16} /> {t('AI tạo câu hỏi')}
             </Button>
-            <Button onClick={() => setEdit('new')}>{t('+ Thêm câu hỏi')}</Button>
+            <Button data-tour="questions-add" onClick={() => setEdit('new')}>{t('+ Thêm câu hỏi')}</Button>
           </>
         }
       />
-      <Card className="mb-4">
+      <Card tour="questions-filter" className="mb-4">
         <LessonPicker
           value={pl}
           allowAll

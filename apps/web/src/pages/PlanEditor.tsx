@@ -175,7 +175,7 @@ function PlanEditor() {
         title={isNew ? t('Soạn giáo án') : isTemplate ? t('Mẫu: {name}', { name: existing.data?.templateName ?? '' }) : f.title || t('Giáo án')}
         actions={
           <>
-            <Button variant="ai" onClick={() => setAiOpen(true)}>
+            <Button data-tour="plan-ai" variant="ai" onClick={() => setAiOpen(true)}>
               <Sparkles size={16} /> {t('AI soạn')}
             </Button>
             <Button
@@ -188,7 +188,7 @@ function PlanEditor() {
             >
               <FileDown size={16} /> Word
             </Button>
-            <Button variant="outline" onClick={() => void ensureSaved().then((pid) => pid && openPrint(`/print/plan/${pid}`))}>
+            <Button data-tour="plan-print" variant="outline" onClick={() => void ensureSaved().then((pid) => pid && openPrint(`/print/plan/${pid}`))}>
               <Printer size={16} /> {t('In / PDF')}
             </Button>
             {!isNew && !isTemplate && (
@@ -238,6 +238,7 @@ function PlanEditor() {
         </div>
       </Card>
       <Card
+        tour="plan-activities"
         title={t('III. Các hoạt động dạy học chủ yếu')}
         className="mb-4"
         actions={<Badge color={sum === f.durationMin ? 'emerald' : 'red'}>{t('Tổng {a}/{b} phút', { a: sum, b: f.durationMin })}</Badge>}

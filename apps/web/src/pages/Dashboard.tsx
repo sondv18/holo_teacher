@@ -9,6 +9,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtAgo } from '../lib/format.ts';
 import { useApp } from '../lib/store.ts';
 import { Badge, Card, Loading, PageHeader } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 
 function Stat({ to, icon, label, value }: { to: string; icon: ReactNode; label: string; value: number }) {
   return (
@@ -53,13 +54,14 @@ export default function Dashboard() {
           </span>
         }
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <OnboardingChecklist />
+      <div data-tour="dash-quick" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Quick to="/lesson" icon={<Workflow size={22} />} title={t('Từ một bài học')} desc={t('Chọn bài → giáo án, phiếu, câu hỏi, đề')} />
         <Quick to="/plans/new" icon={<NotebookPen size={22} />} title={t('Soạn giáo án')} desc={t('Mẫu 4 hoạt động, xuất Word / PDF')} />
         <Quick to="/exams/new" icon={<ClipboardList size={22} />} title={t('Tạo đề kiểm tra')} desc={t('Ma trận, đặc tả, nhiều mã đề')} />
         <Quick to="/worksheets/new" icon={<FileText size={22} />} title={t('Tạo phiếu bài tập')} desc={t('Điền, nối, trắc nghiệm, tự luận; in A4')} />
       </div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div data-tour="dash-stats" className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat to="/plans" icon={<NotebookPen size={20} />} label={t('Giáo án')} value={d.counts.plans} />
         <Stat to="/questions" icon={<FileQuestion size={20} />} label={t('Câu hỏi')} value={d.counts.questions} />
         <Stat to="/exams" icon={<ClipboardList size={20} />} label={t('Đề kiểm tra')} value={d.counts.exams} />

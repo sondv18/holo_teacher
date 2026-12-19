@@ -52,12 +52,12 @@ export default function LibraryPage() {
         title={t('Kho học liệu')}
         subtitle={t('Lưu tài liệu của riêng bạn trên máy chủ HOLO Teacher; chỉ bạn (và quản trị) xem được.')}
         actions={
-          <Button onClick={() => setEdit('new')}>
+          <Button data-tour="library-upload" onClick={() => setEdit('new')}>
             <Upload size={16} /> {t('Tải lên')}
           </Button>
         }
       />
-      <Card className="mb-4">
+      <Card tour="library-filter" className="mb-4">
         <div className="flex flex-wrap gap-3">
           <Input className="max-w-xs" placeholder={t('Tìm theo tên, thẻ, ghi chú, nội dung…')} value={q} onChange={(e) => setQ(e.target.value)} />
           <Select className="w-52" value={kind} onChange={(e) => setKind(e.target.value)}>

@@ -32,7 +32,7 @@ function Choose() {
   return (
     <div>
       <PageHeader title={t('Từ một bài học')} subtitle={t('Chọn bài học một lần, dùng lại cho giáo án, phiếu bài tập, câu hỏi và đề kiểm tra.')} />
-      <Card>
+      <Card tour="lesson-picker">
         <LessonPicker value={v} onChange={(x) => (x.lessonId ? nav(`/lesson/${x.lessonId}`) : setPl(x))} />
       </Card>
       <div className="mt-4 space-y-4">

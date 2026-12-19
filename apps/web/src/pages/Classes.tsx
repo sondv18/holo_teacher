@@ -21,7 +21,7 @@ export default function Classes() {
       <PageHeader
         title={t('Lớp học')}
         subtitle={t('Danh sách lớp và học sinh theo năm học. Điểm danh, nhận xét, sổ điểm sẽ có ở bản sau.')}
-        actions={<Button onClick={() => setOpen(true)}>{t('+ Thêm lớp')}</Button>}
+        actions={<Button data-tour="classes-add" onClick={() => setOpen(true)}>{t('+ Thêm lớp')}</Button>}
       />
       <label className="mb-4 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {t('Hiện lớp đã lưu trữ')}

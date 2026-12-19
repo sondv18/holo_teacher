@@ -39,11 +39,11 @@ export default function Catalog() {
             <Button variant="outline" onClick={() => setSubject('new')}>
               {t('+ Thêm môn')}
             </Button>
-            <Button onClick={() => setUnit('new')}>{t('+ Thêm chương / chủ đề')}</Button>
+            <Button data-tour="catalog-add-unit" onClick={() => setUnit('new')}>{t('+ Thêm chương / chủ đề')}</Button>
           </>
         }
       />
-      <Card className="mb-4">
+      <Card tour="catalog-filter" className="mb-4">
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('Môn')} className="w-56">
             <Select value={sid} onChange={(e) => setSubjectId(e.target.value)}>

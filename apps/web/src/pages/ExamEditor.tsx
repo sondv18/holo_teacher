@@ -174,13 +174,13 @@ function ExamEditor() {
             <Button variant="outline" loading={busy} onClick={() => void save()}>
               <Save size={16} /> {t('Lưu')}
             </Button>
-            <Button loading={busy} onClick={() => void generate()} disabled={!f.matrix.length}>
+            <Button data-tour="exam-generate" loading={busy} onClick={() => void generate()} disabled={!f.matrix.length}>
               <Dices size={16} /> {e?.status === 'generated' ? t('Sinh lại đề') : t('Sinh đề')}
             </Button>
           </>
         }
       />
-      <Card title={t('Thông tin đề')} className="mb-4">
+      <Card tour="exam-info" title={t('Thông tin đề')} className="mb-4">
         <div className="grid gap-3 md:grid-cols-3">
           <Field label={t('Tên đề')} className="md:col-span-2">
             <Input value={f.title} onChange={(ev) => upd({ title: ev.target.value })} placeholder={t('Ví dụ: Kiểm tra giữa học kì I')} />
@@ -241,6 +241,7 @@ function ExamEditor() {
       </Card>
 
       <Card
+        tour="exam-matrix"
         title={t('Ma trận đề')}
         className="mb-4"
         actions={

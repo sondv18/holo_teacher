@@ -180,13 +180,13 @@ function WorksheetEditor() {
         title={isNew ? t('Tạo phiếu bài tập') : f.title}
         actions={
           <>
-            <Button variant="outline" onClick={() => void fromBank()}>
+            <Button data-tour="ws-from-bank" variant="outline" onClick={() => void fromBank()}>
               <Database size={16} /> {t('Lấy từ ngân hàng')}
             </Button>
             <Button variant="ai" onClick={() => setAiOpen(true)}>
               <Sparkles size={16} /> {t('AI tạo phiếu')}
             </Button>
-            <Button variant="outline" onClick={() => void ensureSaved().then((wid) => wid && openPrint(`/print/worksheet/${wid}`))}>
+            <Button data-tour="ws-print" variant="outline" onClick={() => void ensureSaved().then((wid) => wid && openPrint(`/print/worksheet/${wid}`))}>
               <Printer size={16} /> {t('In / PDF')}
             </Button>
             <Button
@@ -337,7 +337,7 @@ function WorksheetEditor() {
           </Button>
         </Card>
       ))}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-tour="ws-sections" className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-sm text-slate-500">{t('Thêm phần:')}</span>
         {WS_KINDS.map((k) => (
           <Button key={k.id} size="sm" variant="outline" onClick={() => setSections([...f.data.sections, { kind: k.id, title: t(k.label), items: [emptyWsItem()] }])}>

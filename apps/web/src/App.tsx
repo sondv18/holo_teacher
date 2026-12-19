@@ -10,6 +10,7 @@ import { Loading } from './components/ui.tsx';
 import { Toasts } from './components/Toasts.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { SetupPage } from './pages/Setup.tsx';
+import { OnboardingProvider } from './onboarding/index.ts';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const LessonHub = lazy(() => import('./pages/LessonHub.tsx'));
@@ -26,6 +27,7 @@ const ClassDetail = lazy(() => import('./pages/ClassDetail.tsx'));
 const Catalog = lazy(() => import('./pages/Catalog.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 const PrintPage = lazy(() => import('./pages/Print.tsx'));
+const Guide = lazy(() => import('./onboarding/components.tsx'));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -98,15 +100,18 @@ export function App() {
   // Trang in A4: không có menu
   if (loc.pathname.startsWith('/print/'))
     return (
-      <Suspense fallback={<Loading />}>
-        <Routes>
-          <Route path="/print/:kind/:id" element={<PrintPage />} />
-        </Routes>
-      </Suspense>
+      <OnboardingProvider>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/print/:kind/:id" element={<PrintPage />} />
+          </Routes>
+        </Suspense>
+      </OnboardingProvider>
     );
 
+  // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md)
   return (
-    <>
+    <OnboardingProvider>
       <Layout>
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -125,11 +130,12 @@ export function App() {
             <Route path="/classes/:id" element={<ClassDetail />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Layout>
       <Toasts />
-    </>
+    </OnboardingProvider>
   );
 }

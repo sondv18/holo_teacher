@@ -67,9 +67,10 @@ export function Field({ label, children, hint, className }: { label: ReactNode; 
   );
 }
 
-export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
+/** tour: tên data-tour cho module Hướng dẫn (apps/web/src/onboarding). */
+export function Card({ children, className, title, actions, tour }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode; tour?: string }) {
   return (
-    <section className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section data-tour={tour} className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="font-semibold text-slate-900">{title}</h2>
@@ -152,9 +153,9 @@ export function Badge({ color = 'slate', children, className }: { color?: string
   return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold', BADGE[color] ?? BADGE.slate, className)}>{children}</span>;
 }
 
-export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[] }) {
+export function Tabs<T extends string>({ value, onChange, items, tour }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[]; tour?: string }) {
   return (
-    <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
+    <div data-tour={tour} className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
       {items.map((it) => (
         <button
           key={it.id}
