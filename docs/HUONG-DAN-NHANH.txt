@@ -1,0 +1,41 @@
+HOLO Teacher - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Teacher" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     cả trường cùng dùng thì cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản quản trị.
+
+2. BẮT ĐẦU
+   - Chương trình: xem các bài mẫu, thêm chương, bài của bộ sách bạn dạy
+     (yêu cầu cần đạt, nội dung trọng tâm do bạn tự nhập).
+   - Từ một bài học: chọn bài rồi soạn giáo án, làm phiếu, thêm câu hỏi, tạo đề.
+   - Ngân hàng câu hỏi > Nhập Excel / Word: tải file mẫu, điền câu hỏi, nhập.
+   - Đề kiểm tra > Tạo đề: lập ma trận, bấm Sinh đề, tải Word từng mã đề,
+     đáp án, bản đặc tả; hoặc In / PDF.
+
+3. AI (KHÔNG BẮT BUỘC)
+   - Mặc định KHÔNG dùng AI: mọi chức năng chính vẫn chạy, không cần mạng.
+   - Cài đặt > AI & API key > Chế độ AI:
+       + AI online: nhập API key (ChatGPT, Gemini, Claude...). Thông tin bài
+         học được gửi tới nhà cung cấp AI.
+       + AI offline: cài Ollama (ollama.com), chạy "ollama pull qwen2.5:7b",
+         bật nhà cung cấp "Ollama (offline)". Dữ liệu không rời máy.
+   - Kết quả AI là BẢN NHÁP: đọc, sửa rồi mới Lưu. Không nhập tên, điểm của
+     học sinh vào ô yêu cầu AI.
+
+4. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\TeacherHoloAI\data (bản portable: thư mục
+     data cạnh TeacherHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - File secret.key trong thư mục dữ liệu dùng để mã hóa key AI. Chép cả thư mục
+     data khi chuyển máy, nếu thiếu file này phải nhập lại key AI.
+
+5. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.
