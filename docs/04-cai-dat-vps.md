@@ -44,7 +44,7 @@ Mở `https://<tên miền>`, nhập mã khởi tạo, tạo tài khoản chủ.
 |---|---|
 | `TC_DOMAIN` | Tên miền truy cập |
 | `TC_SECRET` | Khóa mã hóa key AI |
-| `TC_VERSION` | `latest`, hoặc ghim phiên bản như `0.2` / `0.2.1` |
+| `TC_VERSION` | `latest`, hoặc ghim phiên bản như `0.1` / `0.1.1` |
 | `TC_BACKUP_KEEP` | Số bản sao lưu hằng ngày giữ lại (mặc định 14) |
 | `TC_ALLOW_PRIVATE_AI` | `1` để gọi AI ở địa chỉ nội bộ, vd. Ollama chạy cùng VPS |
 
