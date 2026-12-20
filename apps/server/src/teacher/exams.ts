@@ -219,7 +219,10 @@ export function generateExam(ctx: AppContext, actor: Actor, id: string, seed?: n
   if (!e.matrix.length) throw conflict('EMPTY_MATRIX', 'Ma trận đề chưa có dòng nào');
   const s = seed ?? Math.floor(Math.random() * 2 ** 31 - 2) + 1;
   const rand = rng(s);
-  const pool = questionPool(ctx, actor, e.subjectId, e.grade);
+  // Câu lấy từ ngân hàng của CHỦ đề, không theo người bấm: quản trị sinh lại đề của giáo viên không được trộn câu
+  // của giáo viên khác vào (đề của quản trị vẫn dùng ngân hàng chung như màn ma trận hiển thị).
+  const own = ctx.db.get<Row>('SELECT u.id, u.role FROM exams e JOIN users u ON u.id = e.owner_id WHERE e.id = ?', id)!;
+  const pool = questionPool(ctx, { ...actor, userId: own.id as string, role: own.role as Actor['role'] }, e.subjectId, e.grade);
   const { items, shortages } = pickQuestions(e.matrix, pool, e.subjectId, e.grade, rand);
   if (shortages.length)
     throw new AppError(409, 'NOT_ENOUGH_QUESTIONS', `Ngân hàng chưa đủ câu hỏi: ${shortages.map((x) => `dòng ${x.rowIndex + 1} cần ${x.need} câu, có ${x.have}`).join('; ')}`, { shortages });

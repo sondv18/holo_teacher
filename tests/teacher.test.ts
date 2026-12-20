@@ -518,3 +518,23 @@ describe('liên thông', () => {
     expect(dash.aiMode).toBe('off');
   });
 });
+
+describe('sinh đề lấy câu từ ngân hàng của chủ đề (BR-25)', () => {
+  it('quản trị sinh lại đề của giáo viên: chỉ dùng câu của giáo viên đó, không trộn câu người khác; thiếu thì báo thiếu', async () => {
+    const a = await teacher('gv.an');
+    const b = await teacher('gv.binh');
+    await addMcq(a, 'Bảng nhân 3', 1, 2, 'a');
+    await addMcq(b, 'Bảng nhân 3', 1, 8, 'b');
+    const mine = new Set(((await a.ok('GET', '/questions')) as { id: string }[]).map((q) => q.id));
+    const ex: ExamDto = await a.ok('POST', '/exams', { title: 'Đề của An', subjectId: toan(), grade: 3, matrix: [{ lessonId: lessonId('Bảng nhân 3'), unitId: null, level: 1, type: 'mcq', count: 2, points: 5 }] });
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const g: ExamDto = await owner.ok('POST', `/exams/${ex.id}/generate`, { seed });
+      expect(g.items.every((it) => mine.has(it.questionId))).toBe(true);
+    }
+    // cần 3 câu mà An chỉ có 2: không mượn câu của Bình
+    await a.ok('PUT', `/exams/${ex.id}`, { title: 'Đề của An', subjectId: toan(), grade: 3, matrix: [{ lessonId: lessonId('Bảng nhân 3'), unitId: null, level: 1, type: 'mcq', count: 3, points: 2 }] });
+    const r = await owner.req('POST', `/exams/${ex.id}/generate`, {});
+    expect(r.statusCode).toBe(409);
+    expect(r.json().code).toBe('NOT_ENOUGH_QUESTIONS');
+  });
+});
