@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Teacher")]
 [assembly: AssemblyProduct("HOLO Teacher")]
-[assembly: AssemblyDescription("Quan ly va san xuat noi dung co AI - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Tro ly AI cho giao vien - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Teacher contributors - GPL-3.0-or-later")]
 
 namespace TeacherHoloAI
