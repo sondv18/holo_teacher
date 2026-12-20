@@ -35,7 +35,6 @@ export const EN: Record<string, string> = {
   'Màu nền menu': 'Menu background',
   'Áp dụng ngay và lưu riêng trên máy này; mỗi máy, mỗi người có thể chọn khác nhau.': 'Applies immediately and is saved on this device only; each device and person can choose differently.',
   'Trạng thái': 'Status',
-  'Người viết': 'Writer',
   'AI trả về không đúng định dạng, hãy thử lại': 'The AI returned an invalid format, please try again',
   'Bật': 'On',
   'Nội dung': 'Content',
@@ -88,8 +87,8 @@ export const EN: Record<string, string> = {
   'Địa chỉ API': 'API URL',
   'Đổi địa chỉ API (proxy)': 'Change API URL (proxy)',
   'Kiểm tra kết nối & lấy danh sách model': 'Test connection & fetch models',
-  'Model chính (viết bài)': 'Main model (writing)',
-  'Model nhanh (gợi ý tiêu đề, meta)': 'Fast model (titles, meta)',
+  'Model chính (soạn giáo án, câu hỏi, phiếu)': 'Main model (lesson plans, questions, worksheets)',
+  'Model nhanh (giáo viên chọn khi cần nhanh, rẻ)': 'Fast model (teachers pick it for quick, cheap drafts)',
   'Không bắt buộc, nên chọn model rẻ': 'Optional, pick a cheaper model',
   'Thử gọi model chính': 'Test the main model',
   'AI trả lời': 'AI replied',
@@ -173,15 +172,15 @@ export const EN: Record<string, string> = {
   'Không kết nối được máy chủ. Kiểm tra ứng dụng còn chạy không.': 'Cannot connect to the server. Check that the app is still running.',
   'AI dừng giữa chừng': 'The AI stopped midway',
 
-  // Chọn AI viết bài
+  // Chọn AI, model
   'Chưa cấu hình AI': 'AI not set up',
   'chính': 'main',
   'nhanh': 'fast',
   'Tự động': 'Automatic',
   'tự động': 'automatic',
   '+{n} model khác': '+{n} more models',
-  'Model khác cho người viết chọn': 'Other models writers can choose',
-  'Người viết chọn được model chính, model nhanh và các model ở đây khi viết bài. Chi phí ước tính dùng chung giá bên dưới.': 'Writers can choose the main model, the fast model and the models here when writing. Cost estimates use the prices below.',
+  'Model khác cho giáo viên chọn': 'Other models teachers can choose',
+  'Giáo viên chọn được model chính, model nhanh và các model ở đây khi dùng AI. Chi phí ước tính dùng chung giá bên dưới.': 'Teachers can choose the main model, the fast model and the models here when using AI. Cost estimates use the prices below.',
   'Chọn hoặc gõ tên model rồi Enter': 'Choose or type a model name, then press Enter',
 
   // AI mẫu cài sẵn
@@ -193,18 +192,11 @@ export const EN: Record<string, string> = {
   // Ô chọn AI: AI chưa có key
   'chưa có key': 'no key yet',
 
-  // Bước Định hướng (bố cục gọn)
-
-  // Lập kế hoạch nội dung bằng AI
-
-  // Lập kế hoạch nội dung bằng AI
+  // Ô nhập, chọn
   '{n} ký tự': '{n} characters',
   'Chọn': 'Select',
 
-  // AI tự động (chạy nền)
-  'bài': 'articles',
-
-  // Nghiệm thu, thao tác hàng loạt, báo cáo
+  // Chọn hàng loạt, báo cáo
   'Bỏ chọn': 'Clear selection',
   'Ngày': 'Day',
 

@@ -321,12 +321,12 @@ function ProviderDialog({ p, onClose }: { p: AiProviderDto | null; onClose: () =
           {t('Kiểm tra kết nối & lấy danh sách model')}
         </Button>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t('Model chính (viết bài)')}>{modelInput('defaultModel')}</Field>
-          <Field label={t('Model nhanh (gợi ý tiêu đề, meta)')} hint={t('Không bắt buộc, nên chọn model rẻ')}>
+          <Field label={t('Model chính (soạn giáo án, câu hỏi, phiếu)')}>{modelInput('defaultModel')}</Field>
+          <Field label={t('Model nhanh (giáo viên chọn khi cần nhanh, rẻ)')} hint={t('Không bắt buộc, nên chọn model rẻ')}>
             {modelInput('fastModel')}
           </Field>
         </div>
-        <Field label={t('Model khác cho người viết chọn')} hint={t('Người viết chọn được model chính, model nhanh và các model ở đây khi viết bài. Chi phí ước tính dùng chung giá bên dưới.')}>
+        <Field label={t('Model khác cho giáo viên chọn')} hint={t('Giáo viên chọn được model chính, model nhanh và các model ở đây khi dùng AI. Chi phí ước tính dùng chung giá bên dưới.')}>
           {f.extraModels.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {f.extraModels.map((m) => (

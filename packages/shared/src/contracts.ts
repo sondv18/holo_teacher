@@ -78,9 +78,9 @@ export interface AiProviderDto {
   baseUrl: string | null;
   defaultModel: string;
   fastModel: string | null;
-  /** Model khác người viết được chọn (ngoài model chính + model nhanh) */
+  /** Model khác giáo viên được chọn (ngoài model chính + model nhanh) */
   extraModels: string[];
-  /** Mọi model người viết được chọn: model chính, model nhanh, model khác (không trùng) */
+  /** Mọi model giáo viên được chọn: model chính, model nhanh, model khác (không trùng) */
   models: string[];
   enabled: boolean;
   isDefault: boolean;
