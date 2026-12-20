@@ -8,11 +8,11 @@
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   TC_E2E_URL=http://127.0.0.1:48430 TC_E2E_USER=<quản trị> TC_E2E_PASS=... \
-//   [TC_E2E_USER2=<giáo viên> TC_E2E_PASS2=...] [TC_E2E_SHOTS=thu-muc-anh] [TC_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   [TC_E2E_USER2=<giáo viên> TC_E2E_PASS2=...] [TC_E2E_USER3=... TC_E2E_PASS3=...] [TC_E2E_SHOTS=thu-muc-anh] [TC_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS, permissionsForRole } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -21,6 +21,7 @@ const SHOTS = process.env.TC_E2E_SHOTS ?? '';
 const accounts = [
   { user: process.env.TC_E2E_USER, pass: process.env.TC_E2E_PASS },
   { user: process.env.TC_E2E_USER2, pass: process.env.TC_E2E_PASS2 },
+  { user: process.env.TC_E2E_USER3, pass: process.env.TC_E2E_PASS3 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần TC_E2E_USER và TC_E2E_PASS (tài khoản thử).');
@@ -38,8 +39,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.TC_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -266,6 +267,35 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     await fromHere.click();
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(ids.indexOf(mid.id)), ids.length);
   }
+
+  // 4) Bấm ❓ lúc màn còn đang tải (API chậm 1,5 giây): tổng "Bước x/y" phải bằng lúc tải nhanh,
+  //    bước tùy chọn (vd. checklist ở Tổng quan) không bị bỏ chỉ vì dữ liệu chưa về.
+  const totalOf = (p: Pop | null) => /\/(\d+)\s*$/.exec(p?.progress ?? '')?.[1] ?? '?';
+  const onlyHere = async (route: string) => {
+    await page.goto(BASE + route);
+    const h = page.locator('[data-tour="onb-help"]:visible').first();
+    await h.waitFor({ state: 'visible', timeout: 8000 });
+    await h.click();
+    await page.locator('[data-onb-help="only-here"]').click();
+    const p = await readPop(page);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+    await page.waitForTimeout(300);
+    return totalOf(p);
+  };
+  const slow = async (route: Route) => {
+    await new Promise((res) => setTimeout(res, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  const API = /\/api\/v1\/(dashboard|catalog|library|plans|questions|exams|worksheets|classes|ai\/)/;
+  for (const t of segs) {
+    const route = t.routes?.[0] ?? '/';
+    const fast = await onlyHere(route);
+    await page.route(API, slow);
+    const late = await onlyHere(route);
+    await page.unroute(API, slow);
+    if (fast !== late) errors.push(`[${label}] màn ${t.id}: bấm ❓ lúc đang tải thì tổng bước ${late}, tải xong là ${fast}`);
+  }
+  console.log(`  ${label} ❓ lúc màn đang tải: tổng bước không đổi ở ${segs.length} màn`);
 }
 
 const browser = await launch();
@@ -273,7 +303,7 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, 'main', me.id);
       const page = await ctx.newPage();
