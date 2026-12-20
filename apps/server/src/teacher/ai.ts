@@ -15,6 +15,9 @@ import { fileText } from './library.ts';
 
 type AiIn = ReturnType<typeof TeacherAiInput.parse>;
 
+/** Không nhận thêm chữ nào từ AI trong khoảng này thì dừng và báo lỗi (không để giáo viên chờ mãi). Test được đổi. */
+export const AI_LIMITS = { idleMs: 90_000 };
+
 // ---------- chế độ AI
 export function getAiMode(ctx: AppContext): AiMode {
   const m = ctx.getSetting<AiMode>('ai_mode', 'off');
@@ -166,6 +169,16 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
   let ok = true;
   let error: string | null = null;
   let usage = { inputTokens: 0, outputTokens: 0 };
+  let timedOut = false;
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  const kick = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      timedOut = true;
+      ac.abort();
+    }, AI_LIMITS.idleMs);
+  };
+  kick();
   try {
     const r = await chat(prov.conn, {
       model,
@@ -173,7 +186,10 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
       user: p.user,
       json: true,
       signal: ac.signal,
-      onDelta: (d) => send({ type: 'delta', text: d }),
+      onDelta: (d) => {
+        kick();
+        send({ type: 'delta', text: d });
+      },
     });
     usage = r.usage;
     if (!usage.inputTokens) usage.inputTokens = Math.ceil((p.system.length + p.user.length) / 4);
@@ -189,9 +205,15 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
     });
   } catch (e: any) {
     ok = false;
-    error = e?.name === 'AbortError' ? 'Đã dừng' : String(e?.message ?? e);
-    send({ type: 'error', code: e?.code ?? 'AI_ERROR', message: error });
+    const aborted = e?.name === 'AbortError' || e?.name === 'TimeoutError';
+    error = timedOut
+      ? `AI không phản hồi sau ${Math.round(AI_LIMITS.idleMs / 1000)} giây (mạng chậm hoặc máy chủ AI quá tải). Hãy thử lại.`
+      : aborted
+        ? 'Đã dừng'
+        : String(e?.message ?? e);
+    send({ type: 'error', code: timedOut ? 'AI_TIMEOUT' : (e?.code ?? 'AI_ERROR'), message: error });
   } finally {
+    clearTimeout(idle);
     clearInterval(ping);
     res.end();
     const cost = (usage.inputTokens * prov.row.price_in + usage.outputTokens * prov.row.price_out) / 1_000_000;

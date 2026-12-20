@@ -654,4 +654,18 @@ export const EN: Record<string, string> = {
 
   // Bổ sung
   'Hướng dẫn': 'Guide',
+
+  // Bổ sung
+  '{name}: API key không đúng, hết hạn hoặc đã bị thu hồi. Quản trị kiểm tra lại key ở Cài đặt > AI & API key. (mã {code})': '{name}: the API key is wrong, expired or revoked. An administrator should check it under Settings > AI & API key. (code {code})',
+  '{name}: Hết hạn mức (quota) hoặc gọi quá nhanh. Thử lại sau ít phút hoặc nạp thêm tín dụng ở nhà cung cấp. (mã {code})': '{name}: quota exhausted or too many requests. Try again in a few minutes or add credit with the provider. (code {code})',
+  '{name}: Không tìm thấy model hoặc địa chỉ API. Kiểm tra tên model trong Cài đặt > AI & API key. (mã {code})': '{name}: model or API address not found. Check the model name under Settings > AI & API key. (code {code})',
+  '{name}: Máy chủ AI đang lỗi hoặc quá tải. Thử lại sau. (mã {code})': '{name}: the AI server has an error or is overloaded. Try again later. (code {code})',
+  '{name}: Nhà cung cấp AI từ chối yêu cầu. (mã {code})': '{name}: the AI provider rejected the request. (code {code})',
+  'Không kết nối được {name}: không có mạng Internet hoặc sai địa chỉ máy chủ AI.{code}': 'Cannot reach {name}: no Internet connection or wrong AI server address.{code}',
+  'Không kết nối được {name}: máy chủ AI không chạy hoặc từ chối kết nối (dùng Ollama: kiểm tra Ollama đã bật).{code}': 'Cannot reach {name}: the AI server is not running or refused the connection (with Ollama: check that Ollama is running).{code}',
+  'Không kết nối được {name}: kết nối quá lâu, kiểm tra mạng.{code}': 'Cannot reach {name}: the connection timed out, check your network.{code}',
+  'Không kết nối được {name}: mất kết nối giữa chừng, thử lại.{code}': 'Cannot reach {name}: the connection dropped, try again.{code}',
+  'Không kết nối được {name}: lỗi mạng, kiểm tra kết nối Internet.{code}': 'Cannot reach {name}: network error, check your Internet connection.{code}',
+  'AI không phản hồi sau {n} giây (mạng chậm hoặc máy chủ AI quá tải). Hãy thử lại.': 'The AI did not respond for {n} seconds (slow network or overloaded AI server). Please try again.',
+  'Mất kết nối tới máy chủ khi AI đang viết. Hãy thử lại.': 'Lost connection to the server while the AI was writing. Please try again.',
 };

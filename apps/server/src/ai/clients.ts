@@ -30,6 +30,44 @@ export function baseUrlOf(c: ProviderConn): string {
   return (c.baseUrl?.trim() || def).replace(/\/+$/, '');
 }
 
+/** Che mọi chuỗi giống API key (và chính key đang dùng) trong chi tiết lỗi trước khi trả về / ghi nhật ký. */
+export function scrubKey(text: string, key?: string | null): string {
+  let t = text;
+  if (key && key.length >= 6) t = t.split(key).join('***');
+  return t.replace(/\b(sk-[A-Za-z0-9_-]{6,}|AIza[A-Za-z0-9_-]{10,}|xai-[A-Za-z0-9_-]{6,})/g, '***');
+}
+
+/** Lỗi HTTP từ nhà cung cấp AI → câu tiếng Việt nói rõ nguyên nhân và cách xử lý (mã + chi tiết gốc ở cuối). */
+export function aiHttpMessage(name: string, status: number, detail: string, key?: string | null): string {
+  const d = scrubKey(String(detail ?? ''), key).replace(/\s+/g, ' ').trim().slice(0, 200);
+  const reason =
+    status === 401 || status === 403 || /api[ _-]?key|unauthori[sz]ed|invalid.{0,20}(key|token)|permission denied/i.test(d)
+      ? 'API key không đúng, hết hạn hoặc đã bị thu hồi. Quản trị kiểm tra lại key ở Cài đặt > AI & API key.'
+      : status === 429 || status === 402 || /quota|insufficient|rate.?limit|billing|credit|exhausted/i.test(d)
+        ? 'Hết hạn mức (quota) hoặc gọi quá nhanh. Thử lại sau ít phút hoặc nạp thêm tín dụng ở nhà cung cấp.'
+        : status === 404
+          ? 'Không tìm thấy model hoặc địa chỉ API. Kiểm tra tên model trong Cài đặt > AI & API key.'
+          : status >= 500
+            ? 'Máy chủ AI đang lỗi hoặc quá tải. Thử lại sau.'
+            : 'Nhà cung cấp AI từ chối yêu cầu.';
+  return `${name}: ${reason} (mã ${status}${d ? `: ${d}` : ''})`;
+}
+
+/** Lỗi mạng khi gọi AI (mất mạng, sai địa chỉ, Ollama chưa bật…) → câu tiếng Việt. */
+export function aiNetMessage(name: string, e: any): string {
+  const code = String(e?.cause?.code ?? e?.code ?? '');
+  const reason = /ENOTFOUND|EAI_AGAIN/.test(code)
+    ? 'không có mạng Internet hoặc sai địa chỉ máy chủ AI.'
+    : /ECONNREFUSED/.test(code)
+      ? 'máy chủ AI không chạy hoặc từ chối kết nối (dùng Ollama: kiểm tra Ollama đã bật).'
+      : /TIMEOUT|ETIMEDOUT/i.test(code)
+        ? 'kết nối quá lâu, kiểm tra mạng.'
+        : /ECONNRESET|EPIPE|UND_ERR_SOCKET/.test(code)
+          ? 'mất kết nối giữa chừng, thử lại.'
+          : 'lỗi mạng, kiểm tra kết nối Internet.';
+  return `Không kết nối được ${name}: ${reason}${code ? ` (${code})` : ''}`;
+}
+
 async function failure(c: ProviderConn, res: Response): Promise<AppError> {
   let detail = '';
   try {
@@ -43,23 +81,15 @@ async function failure(c: ProviderConn, res: Response): Promise<AppError> {
   } catch {
     /* bỏ qua */
   }
-  const hint =
-    res.status === 401 || res.status === 403
-      ? ' Kiểm tra lại API key.'
-      : res.status === 429
-        ? ' Hết hạn mức hoặc gọi quá nhanh, thử lại sau.'
-        : res.status === 404
-          ? ' Kiểm tra tên model hoặc địa chỉ API.'
-          : '';
-  return new AppError(502, 'AI_ERROR', `${c.name} báo lỗi (${res.status}): ${String(detail).slice(0, 400)}${hint}`);
+  return new AppError(502, 'AI_ERROR', aiHttpMessage(c.name, res.status, String(detail), c.apiKey));
 }
 
 async function doFetch(c: ProviderConn, url: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (e: any) {
-    if (e?.name === 'AbortError') throw e;
-    throw new AppError(502, 'AI_UNREACHABLE', `Không kết nối được ${c.name}: ${e?.cause?.code ?? e?.message ?? e}`);
+    if (e?.name === 'AbortError' || e?.name === 'TimeoutError') throw e;
+    throw new AppError(502, 'AI_UNREACHABLE', aiNetMessage(c.name, e));
   }
 }
 
@@ -112,7 +142,7 @@ async function chatOpenAI(c: ProviderConn, r: ChatRequest): Promise<ChatResult> 
     } catch {
       return;
     }
-    if (j.error) throw new AppError(502, 'AI_ERROR', `${c.name}: ${j.error.message ?? 'lỗi'}`);
+    if (j.error) throw new AppError(502, 'AI_ERROR', aiHttpMessage(c.name, Number(j.error.code) || 500, String(j.error.message ?? ''), c.apiKey));
     const d = j.choices?.[0]?.delta?.content;
     if (typeof d === 'string' && d) {
       text += d;
@@ -149,7 +179,7 @@ async function chatGemini(c: ProviderConn, r: ChatRequest): Promise<ChatResult> 
     } catch {
       return;
     }
-    if (j.error) throw new AppError(502, 'AI_ERROR', `${c.name}: ${j.error.message ?? 'lỗi'}`);
+    if (j.error) throw new AppError(502, 'AI_ERROR', aiHttpMessage(c.name, Number(j.error.code) || 500, String(j.error.message ?? ''), c.apiKey));
     for (const p of j.candidates?.[0]?.content?.parts ?? []) {
       if (typeof p.text === 'string' && p.text && !p.thought) {
         text += p.text;

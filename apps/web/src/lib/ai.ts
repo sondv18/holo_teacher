@@ -28,7 +28,14 @@ export async function runAi<T = any>(p: TeacherAiParams, onDelta: (chars: number
   let chars = 0;
   let done: AiDone<T> | null = null;
   for (;;) {
-    const { value, done: end } = await reader.read();
+    let chunk: ReadableStreamReadResult<Uint8Array>;
+    try {
+      chunk = await reader.read();
+    } catch (e: any) {
+      if (e?.name === 'AbortError') throw e;
+      throw new ApiError(0, 'NETWORK', 'Mất kết nối tới máy chủ khi AI đang viết. Hãy thử lại.');
+    }
+    const { value, done: end } = chunk;
     if (end) break;
     buf += dec.decode(value, { stream: true });
     let i: number;
