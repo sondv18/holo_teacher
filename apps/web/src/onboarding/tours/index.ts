@@ -35,16 +35,10 @@ const welcome: TourDef = {
       side: 'right',
     },
     {
-      target: 'dash-quick',
-      title: 'Lối tắt soạn bài',
-      body: 'Bắt đầu nhanh: chọn một bài học, soạn giáo án, tạo đề kiểm tra hoặc phiếu bài tập.',
-      side: 'bottom',
-    },
-    {
-      target: 'onb-checklist',
-      optional: true,
-      title: 'Việc cần làm để bắt đầu',
-      body: 'Danh sách 6 việc tự đánh dấu khi bạn làm xong (tính từ học liệu đã có). Bấm một việc để được hướng dẫn từng bước.',
+      // Khung luôn có từ lúc vào màn (không chờ dữ liệu): bấm ❓ khi đang tải tổng bước vẫn đúng
+      target: 'dash-start',
+      title: 'Việc cần làm và lối tắt',
+      body: 'Danh sách 6 việc tự đánh dấu khi bạn làm xong (tính từ học liệu đã có); bấm một việc để được hướng dẫn. Bên dưới là lối tắt: chọn một bài học, soạn giáo án, tạo đề kiểm tra hoặc phiếu bài tập.',
       side: 'bottom',
     },
     {

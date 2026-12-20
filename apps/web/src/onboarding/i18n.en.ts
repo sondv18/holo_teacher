@@ -54,10 +54,9 @@ const en: Record<string, string> = {
   'Menu chính': 'Main menu',
   'Từ một bài học, Giáo án, Ngân hàng câu hỏi, Đề kiểm tra, Phiếu bài tập, Kho học liệu, Lớp học, Chương trình và Cài đặt. Học liệu bạn tạo chỉ bạn (và quản trị) xem được.':
     'From a lesson, Lesson plans, Question bank, Tests, Worksheets, Library, Classes, Curriculum and Settings. Materials you create are visible only to you (and administrators).',
-  'Lối tắt soạn bài': 'Lesson shortcuts',
-  'Bắt đầu nhanh: chọn một bài học, soạn giáo án, tạo đề kiểm tra hoặc phiếu bài tập.': 'Quick start: pick a lesson, write a lesson plan, create a test or a worksheet.',
-  'Danh sách 6 việc tự đánh dấu khi bạn làm xong (tính từ học liệu đã có). Bấm một việc để được hướng dẫn từng bước.':
-    'Six tasks that tick themselves off as you complete them (based on the materials you have). Click a task for a step-by-step walkthrough.',
+  'Việc cần làm và lối tắt': 'To-do list and shortcuts',
+  'Danh sách 6 việc tự đánh dấu khi bạn làm xong (tính từ học liệu đã có); bấm một việc để được hướng dẫn. Bên dưới là lối tắt: chọn một bài học, soạn giáo án, tạo đề kiểm tra hoặc phiếu bài tập.':
+    'Six tasks that tick themselves off as you complete them (based on the materials you have); click one for a walkthrough. Below are shortcuts: pick a lesson, write a lesson plan, create a test or a worksheet.',
   'Cần trợ giúp?': 'Need help?',
   'Nút ❓ ở góc màn hình mở hướng dẫn từ màn đang xem đến hết, hoặc chỉ màn đó. Trang Hướng dẫn trong menu cho xem lại toàn bộ hoặc tiếp tục từ chỗ dừng.':
     'The ❓ button in the corner runs the guide from the current screen to the end, or for that screen only. The Guide page in the menu lets you replay everything or continue where you left off.',

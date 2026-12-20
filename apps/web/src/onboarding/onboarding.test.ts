@@ -209,6 +209,11 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     expect(stepCounter(5, new Set([0]), 1)).toEqual({ current: 1, total: 4 });
   });
 
+  it('tour Chào mừng không có bước tùy chọn: khung dash-start vẽ từ lúc vào màn, bấm ❓ khi đang tải tổng bước không đổi', () => {
+    expect(t('welcome').steps.filter((s) => s.optional)).toEqual([]);
+    expect(t('welcome').steps.some((s) => s.target === 'dash-start')).toBe(true);
+  });
+
   it('mỗi màn trong hành trình có tên ngắn (nút "Tiếp: <màn> →"), màn và bước đầu có route', () => {
     for (const id of FULL_JOURNEY.tourIds) {
       expect(t(id).screen, id).toBeTruthy();

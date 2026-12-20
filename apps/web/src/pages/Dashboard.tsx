@@ -41,9 +41,28 @@ export default function Dashboard() {
     queryKey: ['dashboard'],
     queryFn: () => api.get<DashboardDto>('/dashboard'),
   });
-  if (!q.data) return <Loading />;
   const d = q.data;
-  const mode = AI_MODES.find((m) => m.id === d.aiMode)!;
+  const mode = d ? AI_MODES.find((m) => m.id === d.aiMode)! : null;
+  // Việc cần làm + lối tắt không cần dữ liệu: vẽ ngay từ lúc vào màn (bấm ❓ khi đang tải vẫn chỉ đúng chỗ)
+  const start = (
+    <div data-tour="dash-start">
+      <OnboardingChecklist />
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Quick to="/lesson" icon={<Workflow size={22} />} title={t('Từ một bài học')} desc={t('Chọn bài → giáo án, phiếu, câu hỏi, đề')} />
+        <Quick to="/plans/new" icon={<NotebookPen size={22} />} title={t('Soạn giáo án')} desc={t('Mẫu 4 hoạt động, xuất Word / PDF')} />
+        <Quick to="/exams/new" icon={<ClipboardList size={22} />} title={t('Tạo đề kiểm tra')} desc={t('Ma trận, đặc tả, nhiều mã đề')} />
+        <Quick to="/worksheets/new" icon={<FileText size={22} />} title={t('Tạo phiếu bài tập')} desc={t('Điền, nối, trắc nghiệm, tự luận; in A4')} />
+      </div>
+    </div>
+  );
+  if (!d || !mode)
+    return (
+      <div>
+        <PageHeader title={t('Chào thầy cô {name}!', { name: me.fullName })} />
+        {start}
+        <Loading />
+      </div>
+    );
   return (
     <div>
       <PageHeader
@@ -54,13 +73,7 @@ export default function Dashboard() {
           </span>
         }
       />
-      <OnboardingChecklist />
-      <div data-tour="dash-quick" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Quick to="/lesson" icon={<Workflow size={22} />} title={t('Từ một bài học')} desc={t('Chọn bài → giáo án, phiếu, câu hỏi, đề')} />
-        <Quick to="/plans/new" icon={<NotebookPen size={22} />} title={t('Soạn giáo án')} desc={t('Mẫu 4 hoạt động, xuất Word / PDF')} />
-        <Quick to="/exams/new" icon={<ClipboardList size={22} />} title={t('Tạo đề kiểm tra')} desc={t('Ma trận, đặc tả, nhiều mã đề')} />
-        <Quick to="/worksheets/new" icon={<FileText size={22} />} title={t('Tạo phiếu bài tập')} desc={t('Điền, nối, trắc nghiệm, tự luận; in A4')} />
-      </div>
+      {start}
       <div data-tour="dash-stats" className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat to="/plans" icon={<NotebookPen size={20} />} label={t('Giáo án')} value={d.counts.plans} />
         <Stat to="/questions" icon={<FileQuestion size={20} />} label={t('Câu hỏi')} value={d.counts.questions} />
