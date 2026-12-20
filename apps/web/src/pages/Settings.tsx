@@ -419,13 +419,20 @@ function Users() {
     queryFn: () => api.get<UserDto[]>('/users'),
   });
   const [edit, setEdit] = useState<UserDto | 'new' | null>(null);
+  const myRole = useApp((s) => s.me?.role);
   if (!q.data) return <Loading />;
   return (
     <Card title={t('Người dùng')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm người dùng')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">{t('Giáo viên chỉ thấy giáo án, câu hỏi, đề, phiếu, tài liệu và lớp của mình; quản trị thấy tất cả. Chương trình dùng chung.')}</p>
       <div className="divide-y divide-slate-100">
         {q.data.map((u) => (
-          <button key={u.id} className="flex w-full flex-wrap items-center gap-3 py-2 text-left hover:bg-slate-50" onClick={() => setEdit(u)}>
+          <button
+            key={u.id}
+            className="flex w-full flex-wrap items-center gap-3 py-2 text-left hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+            // Tài khoản chủ hệ thống chỉ chính chủ sửa được (máy chủ cũng chặn)
+            disabled={u.role === 'owner' && myRole !== 'owner'}
+            onClick={() => setEdit(u)}
+          >
             <div className="min-w-0 flex-1">
               <div className="font-medium">
                 {u.fullName} {!u.active && <Badge>{t('Đã khóa')}</Badge>}
