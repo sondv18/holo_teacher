@@ -25,7 +25,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs', '**/build.mjs'],
+    files: ['scripts/**/*.mjs', '**/build.mjs', 'tests/fixtures/**/*.mjs'],
     languageOptions: { globals: { ...globals.node } },
   },
 );

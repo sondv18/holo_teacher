@@ -2,7 +2,7 @@
 // Schema dữ liệu vào (Zod) và kiểu dữ liệu trả về (DTO) dùng chung cho server và giao diện.
 import { z } from 'zod';
 import type { SystemRole } from './roles.ts';
-import type { AiProviderKind } from './ai.ts';
+import type { AiCliEngine, AiProviderKind } from './ai.ts';
 
 const str = (max: number) => z.string().trim().max(max);
 const optStr = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
@@ -87,6 +87,36 @@ export interface AiProviderDto {
   priceIn: number;
   priceOut: number;
 }
+
+/** Trạng thái một AI chạy qua CLI (Claude/Codex) trên máy chạy HOLO Teacher. Không có token hay email. */
+export interface AiCliEngineStatusDto {
+  id: AiCliEngine;
+  installed: boolean;
+  version: string | null;
+  authenticated: boolean;
+  /** subscription = đăng nhập bằng thuê bao; api = đăng nhập bằng API key (bị từ chối) */
+  method: 'subscription' | 'api' | 'unknown';
+  /** Đã cài, đã đăng nhập bằng thuê bao: dùng được */
+  ready: boolean;
+  reason: string;
+}
+export interface AiCliStatusDto {
+  /** false khi chạy trên VPS/máy chủ nhiều người dùng: chế độ thuê bao không dùng được */
+  available: boolean;
+  engine: AiCliEngine;
+  /** Model của từng CLI; trống = mặc định của CLI */
+  models: Record<AiCliEngine, string>;
+  engines: AiCliEngineStatusDto[];
+}
+export const AiCliSettingsInput = z.object({
+  engine: z.enum(['claude', 'codex']),
+  models: z
+    .object({
+      claude: z.string().trim().max(100).regex(/^[\w.:\-[\]]*$/, 'Tên model không hợp lệ').default(''),
+      codex: z.string().trim().max(100).regex(/^[\w.:\-[\]]*$/, 'Tên model không hợp lệ').default(''),
+    })
+    .default({ claude: '', codex: '' }),
+});
 
 export interface UsageRowDto {
   key: string;

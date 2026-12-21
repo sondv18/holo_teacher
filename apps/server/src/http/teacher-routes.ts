@@ -271,7 +271,7 @@ export async function registerTeacherRoutes(app: FastifyInstance, ctx: AppContex
     actorOf(req);
     return { mode: ai.getAiMode(ctx) };
   });
-  app.put(`${P}/ai/mode`, async (req) => ({ mode: ai.setAiMode(ctx, actorOf(req), z.object({ mode: z.enum(['off', 'online', 'offline']) }).parse(req.body).mode) }));
+  app.put(`${P}/ai/mode`, async (req) => ({ mode: ai.setAiMode(ctx, actorOf(req), z.object({ mode: z.enum(['off', 'subscription', 'online', 'offline']) }).parse(req.body).mode) }));
   app.post(`${P}/ai/run`, async (req, reply) => ai.runTeacherAi(ctx, actorOf(req), req, reply));
   app.post(`${P}/ai/preview`, async (req) => ai.previewPrompt(ctx, actorOf(req), req.body));
   app.get(`${P}/ai/usage`, async (req) => {

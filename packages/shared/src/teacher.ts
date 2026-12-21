@@ -619,7 +619,7 @@ export interface LessonOverviewDto {
 }
 
 export interface DashboardDto {
-  aiMode: 'off' | 'online' | 'offline';
+  aiMode: 'off' | 'subscription' | 'online' | 'offline';
   counts: { plans: number; questions: number; exams: number; worksheets: number; library: number; classes: number; students: number; lessons: number };
   recentPlans: PlanListItemDto[];
   recentExams: ExamListItemDto[];

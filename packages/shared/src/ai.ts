@@ -37,14 +37,21 @@ export const OLLAMA_PRESET = {
 };
 
 /**
- * Ba chế độ dùng phần mềm (đề xuất sản phẩm mục 06):
+ * Bốn chế độ dùng phần mềm (đề xuất sản phẩm mục 06):
  * - off: không AI, mọi chức năng soạn tay / từ mẫu / từ ngân hàng câu hỏi, không cần mạng;
+ * - subscription: AI qua Claude hoặc Codex đã cài trên máy, đăng nhập bằng thuê bao của người dùng
+ *   (Claude Pro/Max, ChatGPT). Không API key, không tính phí theo lượt. Chỉ bản chạy trên một máy;
  * - online: AI qua API key (OpenAI, Gemini, Claude…), cần Internet, có thể mất phí;
  * - offline: AI chạy trên máy bằng Ollama (chỉ địa chỉ nội bộ), không gửi dữ liệu ra ngoài.
  */
-export type AiMode = 'off' | 'online' | 'offline';
+export type AiMode = 'off' | 'subscription' | 'online' | 'offline';
 export const AI_MODES: { id: AiMode; label: string; hint: string }[] = [
   { id: 'off', label: 'Không dùng AI', hint: 'Soạn từ mẫu trống, tạo đề từ ngân hàng câu hỏi. Không cần mạng.' },
+  {
+    id: 'subscription',
+    label: 'AI thuê bao (Claude, Codex)',
+    hint: 'Dùng Claude hoặc Codex cài trên máy này, đăng nhập bằng thuê bao Claude Pro/Max hoặc ChatGPT. Không cần API key.',
+  },
   { id: 'online', label: 'AI online (API key)', hint: 'Cần Internet và API key; nhà cung cấp có thể tính phí theo lượt dùng.' },
   { id: 'offline', label: 'AI offline (Ollama)', hint: 'AI chạy trên máy này; phụ thuộc RAM, CPU/GPU và chất lượng mô hình.' },
 ];
@@ -56,6 +63,13 @@ export const AI_TASK_LABELS: Record<AiTask, string> = {
   questions: 'Tạo câu hỏi',
   worksheet: 'Tạo phiếu bài tập',
 };
+
+/** AI chạy qua chương trình dòng lệnh (CLI) đã cài trên máy, dùng thuê bao người dùng đã đăng nhập. */
+export type AiCliEngine = 'claude' | 'codex';
+export const AI_CLI_ENGINES: { id: AiCliEngine; label: string; plan: string; models: string[] }[] = [
+  { id: 'claude', label: 'Claude', plan: 'Claude Pro/Max', models: ['sonnet', 'opus', 'haiku'] },
+  { id: 'codex', label: 'Codex', plan: 'ChatGPT Plus/Pro', models: [] },
+];
 
 export interface AiUsage {
   inputTokens: number;

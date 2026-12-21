@@ -8,15 +8,17 @@ import type { Row } from '../db/database.ts';
 import { AppError, badRequest } from '../core/errors.ts';
 import { uuidv7 } from '../core/ids.ts';
 import { requireAdmin } from '../app/access.ts';
-import { chat, extractJson } from '../ai/clients.ts';
+import { chat, extractJson, type ChatRequest, type ChatResult } from '../ai/clients.ts';
 import { allowedModels, isLocalUrl, resolveProvider, type ResolvedProvider } from '../ai/providers.ts';
+import { getCliSettings, requireDesktop } from '../ai/cli/index.ts';
+import { cliChat, engineLabel } from '../ai/cli/engines.ts';
 import { lessonRef, requireSubject } from './catalog.ts';
 import { fileText } from './library.ts';
 
 type AiIn = ReturnType<typeof TeacherAiInput.parse>;
 
 /** Không nhận thêm chữ nào từ AI trong khoảng này thì dừng và báo lỗi (không để giáo viên chờ mãi). Test được đổi. */
-export const AI_LIMITS = { idleMs: 90_000 };
+export const AI_LIMITS = { idleMs: 90_000, /** Claude/Codex qua CLI: khởi động chậm hơn, Codex chỉ trả chữ khi viết xong */ cliIdleMs: 300_000 };
 
 // ---------- chế độ AI
 export function getAiMode(ctx: AppContext): AiMode {
@@ -25,6 +27,7 @@ export function getAiMode(ctx: AppContext): AiMode {
 }
 export function setAiMode(ctx: AppContext, actor: Actor, mode: AiMode): AiMode {
   requireAdmin(actor);
+  if (mode === 'subscription') requireDesktop(ctx);
   ctx.setSetting('ai_mode', mode);
   ctx.audit(actor, 'ai.mode', 'setting', 'ai_mode', { mode });
   return mode;
@@ -34,6 +37,7 @@ export function setAiMode(ctx: AppContext, actor: Actor, mode: AiMode): AiMode {
 export function resolveForMode(ctx: AppContext, providerId: string | null): ResolvedProvider {
   const mode = getAiMode(ctx);
   if (mode === 'off') throw new AppError(409, 'AI_OFF', 'Đang ở chế độ không dùng AI. Quản trị bật AI trong Cài đặt → AI');
+  if (mode === 'subscription') throw new AppError(409, 'AI_MODE_MISMATCH', 'Đang ở chế độ AI thuê bao (Claude, Codex): không dùng nhà cung cấp API key');
   const local = (r: Row) => r.kind === 'openai_compatible' && isLocalUrl(r.base_url);
   return mode === 'offline'
     ? resolveProvider(ctx, providerId, local, 'Chế độ AI offline chỉ dùng AI chạy trên máy (Ollama). Kiểm tra cấu hình Ollama trong Cài đặt → AI')
@@ -135,6 +139,49 @@ function pickModel(prov: ResolvedProvider, wanted: string | null): string {
   return wanted;
 }
 
+/** Cách gọi AI cho một lượt: nhà cung cấp API key / Ollama, hoặc Claude/Codex qua CLI thuê bao. */
+interface AiRunner {
+  providerId: string | null;
+  kind: string;
+  name: string;
+  model: string;
+  priceIn: number;
+  priceOut: number;
+  idleMs: number;
+  chat(r: Omit<ChatRequest, 'model'> & { onAlive?: () => void }): Promise<ChatResult>;
+}
+
+function resolveRunner(ctx: AppContext, i: AiIn): AiRunner {
+  if (getAiMode(ctx) === 'subscription') {
+    // Thuê bao: không nhận nhà cung cấp/model từ trình duyệt, dùng CLI và model quản trị đã chọn
+    requireDesktop(ctx);
+    const s = getCliSettings(ctx);
+    const model = s.models[s.engine];
+    return {
+      providerId: null,
+      kind: `${s.engine}_cli`,
+      name: engineLabel(s.engine),
+      model: model || 'mặc định',
+      priceIn: 0,
+      priceOut: 0,
+      idleMs: AI_LIMITS.cliIdleMs,
+      chat: (r) => cliChat(s.engine, { ...r, model }),
+    };
+  }
+  const prov = resolveForMode(ctx, i.providerId);
+  const model = pickModel(prov, i.model);
+  return {
+    providerId: prov.row.id,
+    kind: prov.row.kind,
+    name: prov.row.name,
+    model,
+    priceIn: prov.row.price_in,
+    priceOut: prov.row.price_out,
+    idleMs: AI_LIMITS.idleMs,
+    chat: (r) => chat(prov.conn, { ...r, model }),
+  };
+}
+
 /** Xem trước nội dung sẽ gửi AI (minh bạch: giáo viên biết dữ liệu nào rời khỏi máy). */
 export function previewPrompt(ctx: AppContext, actor: Actor, body: unknown): { system: string; user: string } {
   const p = buildPrompt(ctx, actor, TeacherAiInput.parse(body));
@@ -145,8 +192,8 @@ export function previewPrompt(ctx: AppContext, actor: Actor, body: unknown): { s
 export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const i = TeacherAiInput.parse(req.body);
   const p = buildPrompt(ctx, actor, i);
-  const prov = resolveForMode(ctx, i.providerId);
-  const model = pickModel(prov, i.model);
+  const run = resolveRunner(ctx, i);
+  const model = run.model;
 
   const ac = new AbortController();
   reply.hijack();
@@ -164,7 +211,7 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
   const send = (o: unknown) => {
     if (!res.writableEnded) res.write(`data: ${JSON.stringify(o)}\n\n`);
   };
-  send({ type: 'start', provider: prov.row.name, model });
+  send({ type: 'start', provider: run.name, model });
   const ping = setInterval(() => res.writableEnded || res.write(': ping\n\n'), 15_000);
   let ok = true;
   let error: string | null = null;
@@ -176,16 +223,16 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
     idle = setTimeout(() => {
       timedOut = true;
       ac.abort();
-    }, AI_LIMITS.idleMs);
+    }, run.idleMs);
   };
   kick();
   try {
-    const r = await chat(prov.conn, {
-      model,
+    const r = await run.chat({
       system: p.system,
       user: p.user,
       json: true,
       signal: ac.signal,
+      onAlive: kick,
       onDelta: (d) => {
         kick();
         send({ type: 'delta', text: d });
@@ -201,13 +248,13 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
       result: normalize(i, json),
       usage,
       model,
-      provider: prov.row.name,
+      provider: run.name,
     });
   } catch (e: any) {
     ok = false;
     const aborted = e?.name === 'AbortError' || e?.name === 'TimeoutError';
     error = timedOut
-      ? `AI không phản hồi sau ${Math.round(AI_LIMITS.idleMs / 1000)} giây (mạng chậm hoặc máy chủ AI quá tải). Hãy thử lại.`
+      ? `AI không phản hồi sau ${Math.round(run.idleMs / 1000)} giây (mạng chậm hoặc máy chủ AI quá tải). Hãy thử lại.`
       : aborted
         ? 'Đã dừng'
         : String(e?.message ?? e);
@@ -216,13 +263,13 @@ export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRe
     clearTimeout(idle);
     clearInterval(ping);
     res.end();
-    const cost = (usage.inputTokens * prov.row.price_in + usage.outputTokens * prov.row.price_out) / 1_000_000;
+    const cost = (usage.inputTokens * run.priceIn + usage.outputTokens * run.priceOut) / 1_000_000;
     ctx.db.run(
       `INSERT INTO ai_usage(id, user_id, provider_id, provider_kind, model, task, input_tokens, output_tokens, cost, ok, error, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       uuidv7(),
       actor.userId,
-      prov.row.id,
-      prov.row.kind,
+      run.providerId,
+      run.kind,
       model,
       i.task,
       usage.inputTokens,

@@ -25,6 +25,7 @@ import { LegalSummary } from '../components/Terms.tsx';
 import { useAiMode } from '../lib/ai.ts';
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
+import { AiCliCard, useAiCli } from '../components/AiCliCard.tsx';
 
 type Tab = 'ai' | 'users' | 'usage' | 'appearance' | 'account' | 'about';
 
@@ -74,6 +75,8 @@ export default function Settings() {
 function AiModeCard() {
   const qc = useQueryClient();
   const q = useAiMode();
+  // Chế độ thuê bao chỉ có ở bản chạy trên máy tính (máy chủ nhiều người dùng không dùng chung thuê bao của một người)
+  const cliAvailable = useAiCli().data?.available ?? false;
   const set = async (mode: AiMode) => {
     try {
       await api.put('/ai/mode', { mode });
@@ -86,8 +89,8 @@ function AiModeCard() {
   if (!q.data) return null;
   return (
     <Card tour="settings-ai-mode" title={t('Chế độ AI')}>
-      <div className="grid gap-3 md:grid-cols-3">
-        {AI_MODES.map((m) => (
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {AI_MODES.filter((m) => m.id !== 'subscription' || cliAvailable || q.data.mode === 'subscription').map((m) => (
           <label key={m.id} className={`cursor-pointer rounded-lg border p-3 text-sm ${q.data.mode === m.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200'}`}>
             <div className="flex items-center gap-2 font-semibold">
               <input type="radio" checked={q.data.mode === m.id} onChange={() => void set(m.id)} /> {t(m.label)}
@@ -98,7 +101,7 @@ function AiModeCard() {
       </div>
       <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
         {t(
-          'Khi dùng AI online, tên bài, yêu cầu cần đạt và nội dung giáo viên nhập được gửi tới nhà cung cấp AI. Không nhập họ tên, điểm hay thông tin riêng của học sinh vào ô yêu cầu AI. Mọi kết quả AI là bản nháp: giáo viên phải đọc, sửa và chịu trách nhiệm trước khi dùng.',
+          'Khi dùng AI online hoặc AI thuê bao, tên bài, yêu cầu cần đạt và nội dung giáo viên nhập được gửi tới nhà cung cấp AI. Không nhập họ tên, điểm hay thông tin riêng của học sinh vào ô yêu cầu AI. Mọi kết quả AI là bản nháp: giáo viên phải đọc, sửa và chịu trách nhiệm trước khi dùng.',
         )}
       </div>
       {q.data.mode === 'offline' && (
@@ -118,6 +121,7 @@ function AiProviders() {
   return (
     <div className="space-y-4">
       <AiModeCard />
+      <AiCliCard />
       <Card tour="settings-ai-providers" title={t('Nhà cung cấp AI')} actions={<Button onClick={() => setEdit('new')}>{t('+ Thêm AI')}</Button>}>
         <p className="mb-3 text-sm text-slate-500">
           {t('Key được mã hóa và chỉ nằm trên máy chủ; giáo viên dùng AI mà không thấy key. Chế độ online dùng nhà cung cấp có key, chế độ offline dùng Ollama trên máy này.')}

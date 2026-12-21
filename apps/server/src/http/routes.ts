@@ -3,12 +3,16 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { z } from 'zod';
-import { AiProviderInput, ChangePasswordInput, LoginInput, SetupInput, UserInput } from '@teacher/shared';
+import { AiCliSettingsInput, AiProviderInput, ChangePasswordInput, LoginInput, SetupInput, UserInput } from '@teacher/shared';
 import type { Actor, AppContext } from '../core/context.ts';
-import { forbidden, unauthorized } from '../core/errors.ts';
+import { conflict, forbidden, unauthorized } from '../core/errors.ts';
 import * as auth from '../app/auth.ts';
 import * as org from '../app/org.ts';
 import * as providers from '../ai/providers.ts';
+import * as cli from '../ai/cli/index.ts';
+import { startLogin } from '../ai/cli/login.ts';
+import { installState, startInstall } from '../ai/cli/install.ts';
+import { requireAdmin } from '../app/access.ts';
 import { registerTeacherRoutes } from './teacher-routes.ts';
 import { SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
@@ -130,6 +134,34 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
       })
       .parse(req.body);
     return providers.testProvider(ctx, actorOf(req), { ...b, baseUrl: b.baseUrl === undefined ? undefined : b.baseUrl || null });
+  });
+
+  // ---------- AI thuê bao: Claude/Codex CLI đã cài trên máy, đăng nhập bằng thuê bao người dùng (không API key)
+  const Engine = z.object({ id: z.enum(['claude', 'codex']) });
+  /** Đăng nhập, cài đặt chạy chương trình trên chính máy này: chỉ quản trị, chỉ bản chạy trên máy, chỉ từ chính máy đó. */
+  const localAdmin = (req: FastifyRequest): void => {
+    requireAdmin(actorOf(req));
+    cli.requireDesktop(ctx);
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip)) throw forbidden('Chỉ làm được trên chính máy chạy HOLO Teacher');
+  };
+  app.get(`${P}/ai/cli`, async (req) => cli.cliStatus(ctx, actorOf(req)));
+  app.put(`${P}/ai/cli`, async (req) => cli.setCliSettings(ctx, actorOf(req), AiCliSettingsInput.parse(req.body)));
+  app.post(`${P}/ai/cli/:id/login`, async (req) => {
+    localAdmin(req);
+    const mode = z.object({ mode: z.enum(['browser', 'device']).optional() }).parse(req.body ?? {}).mode ?? 'browser';
+    const r = await startLogin(Engine.parse(req.params).id, mode);
+    if (!r.ok) throw conflict('AI_CLI_MISSING', r.message);
+    return { url: r.url, code: r.code, message: r.message };
+  });
+  app.post(`${P}/ai/cli/:id/install`, async (req) => {
+    localAdmin(req);
+    const r = startInstall(Engine.parse(req.params).id);
+    if (!r.started) throw conflict('AI_CLI_INSTALL', r.message);
+    return r;
+  });
+  app.get(`${P}/ai/cli/:id/install-state`, async (req) => {
+    localAdmin(req);
+    return installState(Engine.parse(req.params).id);
   });
 
   await registerTeacherRoutes(app, ctx);
