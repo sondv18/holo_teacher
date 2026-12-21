@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Trash2, Upload } from 'lucide-react';
+import { Dices, Pencil, Trash2, Upload } from 'lucide-react';
 import type { ClassDto, StudentDto } from '@teacher/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
@@ -60,6 +60,11 @@ export default function ClassDetail() {
               <Upload size={16} /> {t('Nhập từ Excel')}
             </Button>
             <Button onClick={() => setStudent('new')}>{t('+ Thêm học sinh')}</Button>
+            <Link to={`/classes/${cls.id}/call`}>
+              <Button variant="ai" disabled={!cls.students.length}>
+                <Dices size={16} /> {t('Gọi lên bảng')}
+              </Button>
+            </Link>
           </>
         }
       />

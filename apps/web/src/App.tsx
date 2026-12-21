@@ -26,6 +26,7 @@ const SlideEditor = lazy(() => import('./pages/SlideEditor.tsx'));
 const LibraryPage = lazy(() => import('./pages/Library.tsx'));
 const Classes = lazy(() => import('./pages/Classes.tsx'));
 const ClassDetail = lazy(() => import('./pages/ClassDetail.tsx'));
+const CallBoard = lazy(() => import('./pages/CallBoard.tsx'));
 const Catalog = lazy(() => import('./pages/Catalog.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 const PrintPage = lazy(() => import('./pages/Print.tsx'));
@@ -132,6 +133,7 @@ export function App() {
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/classes" element={<Classes />} />
             <Route path="/classes/:id" element={<ClassDetail />} />
+            <Route path="/classes/:id/call" element={<CallBoard />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/guide" element={<Guide />} />

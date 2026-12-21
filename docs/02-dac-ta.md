@@ -117,6 +117,10 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 - **BR-51** Mã học sinh trong lớp HS001, HS002… theo thứ tự thêm.
 - **BR-52** Nhập Excel bỏ qua học sinh đã có (trùng họ tên và ngày sinh); ngày sinh nhận dd/mm/yyyy, yyyy-mm-dd hoặc ô ngày của Excel.
 - **BR-53** Nhập Excel luôn xem trước, chỉ ghi khi xác nhận, lỗi dòng nào báo dòng đó.
+- **BR-54** Gọi lên bảng: chọn ngẫu nhiên trong các bạn có mặt chưa được gọi; không gọi lại một bạn tới khi cả lớp đã được gọi (hết vòng thì tự sang vòng mới, hoặc giáo viên bấm Vòng mới). "Gọi lại sau" trả bạn vừa gọi về danh sách chưa gọi; "Bạn này vắng" đánh dấu vắng. Danh sách vắng chỉ dùng trong ngày.
+- **BR-55** Gọi theo cặp: ưu tiên hai bạn chưa gọi; vòng chỉ còn một bạn thì ghép với một bạn có mặt khác.
+- **BR-56** Chia nhóm ngẫu nhiên các bạn có mặt, khoảng N bạn mỗi nhóm; các nhóm chênh nhau không quá một bạn.
+- **BR-57** Gọi lên bảng chạy hoàn toàn trên trình duyệt, không dùng AI, không gửi danh sách lớp đi đâu; lượt đã gọi và bạn vắng lưu trên máy đang dùng (chỉ mã học sinh). Tùy chọn kèm một câu hỏi ngẫu nhiên của bài trong ngân hàng (không lặp tới khi hết câu), bấm để hiện đáp án.
 
 ### AI
 
@@ -140,6 +144,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 | `/slides`, `/slides/:id`, `/slides/new?planId=&lessonId=&theme=&ai=1` | Slide bài giảng: slide mẫu, soạn slide, trình chiếu, tải PowerPoint |
 | `/library` | Kho học liệu |
 | `/classes`, `/classes/:id` | Lớp học, học sinh |
+| `/classes/:id/call` | Gọi lên bảng: vòng quay / chạy tên, gọi theo cặp, chia nhóm, kèm câu hỏi của bài |
 | `/catalog?unit=` | Chương trình |
 | `/settings` | Chế độ AI, nhà cung cấp, người dùng, chi phí AI, giao diện, tài khoản, điều khoản |
 | `/print/plan/:id`, `/print/exam/:id?code=` hoặc `?answers=1`, `/print/worksheet/:id?answers=1` | Trang in A4 |

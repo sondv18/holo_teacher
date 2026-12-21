@@ -26,6 +26,7 @@ Kết quả AI luôn là **bản nháp**: giáo viên đọc, sửa rồi mới 
 - **Phiếu bài tập A4**: điền vào chỗ trống, nối cột, khoanh đáp án đúng, tự luận có dòng kẻ; mức Cơ bản/Chuẩn/Nâng cao; lấy câu từ ngân hàng hoặc AI tạo; in bản học sinh và bản có đáp án.
 - **Kho học liệu cá nhân**: tải lên tối đa 20 MB mỗi file, phân loại theo loại/môn/lớp/năm học/thẻ, tìm cả trong nội dung file Word/Excel/văn bản.
 - **Lớp học (tối thiểu)**: lớp theo năm học, danh sách học sinh, nhập từ Excel có xem trước.
+- **Gọi lên bảng**: vòng quay hoặc chạy tên theo danh sách lớp, không gọi trùng tới khi cả lớp đã lên bảng, bỏ bạn vắng hôm nay; gọi theo cặp, chia nhóm ngẫu nhiên; kèm câu hỏi của bài từ ngân hàng, bấm hiện đáp án; toàn màn hình cho máy chiếu. Chạy hoàn toàn trên trình duyệt, không gửi danh sách lớp đi đâu.
 - **Tài khoản**: quản trị và giáo viên; giáo viên chỉ thấy tài liệu của mình, chương trình dùng chung.
 - **Hướng dẫn trong ứng dụng**: lần đăng nhập đầu, hướng dẫn đi liền mạch qua các màn chính (giáo viên 9 màn, quản trị thêm Cài đặt AI); nút ❓ ở mọi màn, trang Hướng dẫn để xem lại hoặc tiếp tục, danh sách 6 việc cần làm tự đánh dấu theo dữ liệu. Xem [docs/onboarding.md](docs/onboarding.md).
 

@@ -17,7 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const full = false;
   // Danh sách câu hỏi, soạn đề: dùng hết chiều ngang
-  const wide = /^\/(questions|exams\/[^/]+)$/.test(loc.pathname);
+  const wide = /^\/(questions|exams\/[^/]+|classes\/[^/]+\/call)$/.test(loc.pathname);
 
   const items = [
     { to: '/', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, end: true },
