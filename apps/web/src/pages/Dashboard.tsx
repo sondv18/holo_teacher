@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, FileQuestion, FileText, FolderOpen, NotebookPen, Sparkles, Users, Workflow } from 'lucide-react';
+import { ClipboardList, FileQuestion, FileText, FolderOpen, NotebookPen, Presentation, Sparkles, Users, Workflow } from 'lucide-react';
 import { AI_MODES, type DashboardDto } from '@teacher/shared';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
@@ -74,8 +74,9 @@ export default function Dashboard() {
         }
       />
       {start}
-      <div data-tour="dash-stats" className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div data-tour="dash-stats" className="mb-6 grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
         <Stat to="/plans" icon={<NotebookPen size={20} />} label={t('Giáo án')} value={d.counts.plans} />
+        <Stat to="/slides" icon={<Presentation size={20} />} label={t('Slide')} value={d.counts.slides} />
         <Stat to="/questions" icon={<FileQuestion size={20} />} label={t('Câu hỏi')} value={d.counts.questions} />
         <Stat to="/exams" icon={<ClipboardList size={20} />} label={t('Đề kiểm tra')} value={d.counts.exams} />
         <Stat to="/worksheets" icon={<FileText size={20} />} label={t('Phiếu bài tập')} value={d.counts.worksheets} />

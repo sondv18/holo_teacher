@@ -16,6 +16,7 @@ import {
   PlanTemplateInput,
   QUESTION_SHEET_COLUMNS,
   QuestionInput,
+  SlideDeckInput,
   StudentInput,
   SubjectInput,
   UnitInput,
@@ -29,12 +30,14 @@ import * as plans from '../teacher/plans.ts';
 import * as questions from '../teacher/questions.ts';
 import * as exams from '../teacher/exams.ts';
 import * as worksheets from '../teacher/worksheets.ts';
+import * as slides from '../teacher/slides.ts';
 import * as library from '../teacher/library.ts';
 import * as classes from '../teacher/classes.ts';
 import * as ai from '../teacher/ai.ts';
 import { dashboard, lessonOverview } from '../teacher/overview.ts';
 import { docxText, readSheet, sheetTemplate } from '../teacher/files.ts';
 import { answerKeyDocx, examDocx, planDocx, specDocx, worksheetDocx } from '../export/docx.ts';
+import { deckPptx } from '../export/pptx.ts';
 import { fileName } from './routes.ts';
 
 const actorOf = (req: FastifyRequest): Actor => {
@@ -47,6 +50,7 @@ const bool = z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v =
 const ListQ = z.object({ q: z.string().max(200).optional(), subjectId: z.string().max(64).optional(), grade: optNum, lessonId: z.string().max(64).optional() });
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const PPTX = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const sendFile = (reply: FastifyReply, mime: string, name: string, ext: string, buf: Buffer) => reply.type(mime).header('Content-Disposition', fileName(name, ext)).send(buf);
 
@@ -206,6 +210,24 @@ export async function registerTeacherRoutes(app: FastifyInstance, ctx: AppContex
     const w = worksheets.getWorksheet(ctx, actorOf(req), Id.parse(req.params).id);
     const q = z.object({ answers: bool }).parse(req.query);
     return sendFile(reply, DOCX, `${w.title}${q.answers ? ' - dap an' : ''}`, 'docx', await worksheetDocx(w, q.answers));
+  });
+
+  // ---------- slide bài giảng
+  app.get(`${P}/slides`, async (req) => slides.listDecks(ctx, actorOf(req), ListQ.parse(req.query)));
+  app.get(`${P}/slides/draft`, async (req) => {
+    const q = z.object({ planId: z.string().max(64).optional(), lessonId: z.string().max(64).optional(), questions: bool }).parse(req.query);
+    return slides.draftDeck(ctx, actorOf(req), q);
+  });
+  app.post(`${P}/slides`, async (req) => slides.saveDeck(ctx, actorOf(req), null, SlideDeckInput.parse(req.body)));
+  app.get(`${P}/slides/:id`, async (req) => slides.getDeck(ctx, actorOf(req), Id.parse(req.params).id));
+  app.put(`${P}/slides/:id`, async (req) => slides.saveDeck(ctx, actorOf(req), Id.parse(req.params).id, SlideDeckInput.parse(req.body)));
+  app.delete(`${P}/slides/:id`, async (req) => {
+    slides.deleteDeck(ctx, actorOf(req), Id.parse(req.params).id);
+    return { ok: true };
+  });
+  app.get(`${P}/slides/:id/export`, async (req, reply) => {
+    const d = slides.getDeck(ctx, actorOf(req), Id.parse(req.params).id);
+    return sendFile(reply, PPTX, d.title, 'pptx', await deckPptx(d));
   });
 
   // ---------- kho học liệu

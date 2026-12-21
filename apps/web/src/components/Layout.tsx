@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { BookMarked, BookOpen, ClipboardList, ExternalLink, FileQuestion, FileText, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Settings, Users, Workflow, X } from 'lucide-react';
+import { BookMarked, BookOpen, ClipboardList, ExternalLink, FileQuestion, FileText, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, NotebookPen, Presentation, Settings, Users, Workflow, X } from 'lucide-react';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
@@ -23,6 +23,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, end: true },
     { to: '/lesson', label: t('Từ một bài học'), icon: <Workflow size={18} /> },
     { to: '/plans', label: t('Giáo án'), icon: <NotebookPen size={18} /> },
+    { to: '/slides', label: t('Slide bài giảng'), icon: <Presentation size={18} /> },
     { to: '/questions', label: t('Ngân hàng câu hỏi'), icon: <FileQuestion size={18} /> },
     { to: '/exams', label: t('Đề kiểm tra'), icon: <ClipboardList size={18} /> },
     { to: '/worksheets', label: t('Phiếu bài tập'), icon: <FileText size={18} /> },

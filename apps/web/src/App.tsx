@@ -21,6 +21,8 @@ const Exams = lazy(() => import('./pages/Exams.tsx'));
 const ExamEditor = lazy(() => import('./pages/ExamEditor.tsx'));
 const Worksheets = lazy(() => import('./pages/Worksheets.tsx'));
 const WorksheetEditor = lazy(() => import('./pages/WorksheetEditor.tsx'));
+const Slides = lazy(() => import('./pages/Slides.tsx'));
+const SlideEditor = lazy(() => import('./pages/SlideEditor.tsx'));
 const LibraryPage = lazy(() => import('./pages/Library.tsx'));
 const Classes = lazy(() => import('./pages/Classes.tsx'));
 const ClassDetail = lazy(() => import('./pages/ClassDetail.tsx'));
@@ -120,6 +122,8 @@ export function App() {
             <Route path="/lesson/:id" element={<LessonHub />} />
             <Route path="/plans" element={<Plans />} />
             <Route path="/plans/:id" element={<PlanEditor />} />
+            <Route path="/slides" element={<Slides />} />
+            <Route path="/slides/:id" element={<SlideEditor />} />
             <Route path="/questions" element={<Questions />} />
             <Route path="/exams" element={<Exams />} />
             <Route path="/exams/:id" element={<ExamEditor />} />

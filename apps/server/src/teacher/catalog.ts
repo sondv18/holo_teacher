@@ -183,6 +183,7 @@ export function deleteCatalogItem(ctx: AppContext, actor: Actor, kind: 'subject'
       ['SELECT 1 FROM lesson_plans WHERE subject_id = ? LIMIT 1', 'Môn đã có giáo án'],
       ['SELECT 1 FROM exams WHERE subject_id = ? LIMIT 1', 'Môn đã có đề'],
       ['SELECT 1 FROM worksheets WHERE subject_id = ? LIMIT 1', 'Môn đã có phiếu bài tập'],
+      ['SELECT 1 FROM slide_decks WHERE subject_id = ? LIMIT 1', 'Môn đã có slide bài giảng'],
     ],
     book: [['SELECT 1 FROM units WHERE book_id = ? LIMIT 1', 'Bộ sách đã có chương']],
     unit: [

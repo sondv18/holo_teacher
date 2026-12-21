@@ -42,7 +42,7 @@ Một giáo viên dùng trên máy cá nhân: cài bản Windows, tự là chủ
 
 ## Chưa làm ở bản này
 
-Chấm bài từ ảnh chụp, tạo slide PowerPoint, trò chơi học tập, AI viết nhận xét học sinh, thời khóa biểu, hỏi đáp trên kho tài liệu (RAG), điểm danh, sổ điểm, báo cáo. Xem lộ trình ở [03 · Kế hoạch](03-ke-hoach.md).
+Chấm bài từ ảnh chụp, trò chơi học tập, AI viết nhận xét học sinh, thời khóa biểu, hỏi đáp trên kho tài liệu (RAG), điểm danh, sổ điểm, báo cáo. Xem lộ trình ở [03 · Kế hoạch](03-ke-hoach.md).
 
 ## Nguyên tắc
 

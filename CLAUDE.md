@@ -9,6 +9,7 @@
 - Thuật toán sinh đề, đảo câu/đáp án, đọc câu hỏi nằm ở `packages/shared/src/exam.ts`, `qimport.ts` (hàm thuần, có test).
 - Key AI mã hóa (`core/crypto.ts`), không bao giờ trả về client. AI gọi bằng fetch thẳng (`ai/clients.ts`), không dùng SDK. Chế độ AI (off/subscription/online/offline) kiểm ở `teacher/ai.ts`. Không gửi dữ liệu học sinh cho AI.
 - Chế độ thuê bao chạy Claude/Codex CLI đã cài (`ai/cli/`): env chỉ allowlist, không bao giờ đặt API key, không đọc token của CLI, không fallback API; chỉ sinh chữ (Claude `--tools ""`, Codex sandbox read-only). Test dùng CLI giả lập `tests/fixtures/fake-cli.mjs` qua `TC_CLAUDE_BIN`/`TC_CODEX_BIN`.
+- Slide bài giảng: bố cục một slide tính ở `packages/shared/src/slides.ts` (`slideParts`), dùng chung cho xem trước/trình chiếu (`apps/web/src/components/SlideView.tsx`) và file PowerPoint (`apps/server/src/export/pptx.ts`, pptxgenjs); sửa bố cục ở một chỗ.
 - Mã quy tắc nghiệp vụ BR-xx ở `docs/02-dac-ta.md`, ghi trong chú thích và tên test.
 - Migration chỉ thêm mới trong `db/migrations.ts`, không sửa migration đã phát hành.
 - Máy chủ đọc `index.html` một lần lúc khởi động: build lại web thì phải khởi động lại máy chủ.

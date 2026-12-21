@@ -10,6 +10,7 @@ import { listExams } from './exams.ts';
 import { listFiles } from './library.ts';
 import { listPlans } from './plans.ts';
 import { listWorksheets } from './worksheets.ts';
+import { listDecks } from './slides.ts';
 
 export function lessonOverview(ctx: AppContext, actor: Actor, lessonId: string): LessonOverviewDto {
   const lesson = lessonRef(ctx, lessonId);
@@ -29,6 +30,7 @@ export function lessonOverview(ctx: AppContext, actor: Actor, lessonId: string):
     lesson,
     plans: listPlans(ctx, actor, { lessonId }),
     worksheets: listWorksheets(ctx, actor, { lessonId }),
+    slides: listDecks(ctx, actor, { lessonId }),
     questionCount,
     questionByLevel,
     exams: listExams(ctx, actor, { lessonId }),
@@ -47,6 +49,7 @@ export function dashboard(ctx: AppContext, actor: Actor): DashboardDto {
       questions: count('questions'),
       exams: count('exams'),
       worksheets: count('worksheets'),
+      slides: count('slide_decks'),
       library: count('library_files'),
       classes: count('classes', 'AND archived = 0'),
       students,

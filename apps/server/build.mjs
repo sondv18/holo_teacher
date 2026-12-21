@@ -15,6 +15,7 @@ await build({
   sourcemap: 'linked',
   legalComments: 'external',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  external: ['node:sqlite'],
+  // sizeof: pptxgenjs chỉ gọi khi chèn ảnh SVG, HOLO Teacher không dùng
+  external: ['node:sqlite', 'sizeof'],
   logLevel: 'info',
 });

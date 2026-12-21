@@ -261,4 +261,27 @@ CREATE TABLE students (
 CREATE INDEX idx_students_class ON students(class_id, ord);
 `,
   },
+  {
+    // Slide bài giảng (BR-70..BR-75): soạn tay, dựng từ giáo án hoặc AI; xuất PowerPoint.
+    name: '0003_slides',
+    sql: `
+CREATE TABLE slide_decks (
+  id TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL REFERENCES users(id),
+  lesson_id TEXT REFERENCES lessons(id) ON DELETE SET NULL,
+  plan_id TEXT REFERENCES lesson_plans(id) ON DELETE SET NULL,
+  subject_id TEXT NOT NULL REFERENCES subjects(id),
+  grade INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  theme TEXT NOT NULL DEFAULT 'classic',
+  data_json TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  search_text TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX idx_slide_decks_owner ON slide_decks(owner_id, updated_at);
+CREATE INDEX idx_slide_decks_lesson ON slide_decks(lesson_id);
+`,
+  },
 ];

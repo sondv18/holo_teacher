@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// AI hỗ trợ giáo viên: soạn giáo án, tạo câu hỏi, tạo phiếu bài tập (BR-60..BR-65).
+// AI hỗ trợ giáo viên: soạn giáo án, tạo câu hỏi, tạo phiếu bài tập, tạo slide bài giảng (BR-60..BR-65, BR-75).
 // Kết quả AI chỉ là bản nháp trả về trình duyệt; giáo viên xem, sửa rồi mới lưu. Không bao giờ gửi dữ liệu học sinh.
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { AI_MODES, LEVELS, normalizeAiQuestions, normalizePlan, normalizeWorksheet, QTYPES, TeacherAiInput, WS_KINDS, WS_LEVELS, type AiMode, type UsageRowDto } from '@teacher/shared';
+import { ACTIVITY_KINDS, AI_MODES, LEVELS, normalizeAiQuestions, normalizeDeck, normalizePlan, normalizeWorksheet, QTYPES, TeacherAiInput, WS_KINDS, WS_LEVELS, type AiMode, type PlanDto, type UsageRowDto } from '@teacher/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { AppError, badRequest } from '../core/errors.ts';
@@ -14,6 +14,7 @@ import { getCliSettings, requireDesktop } from '../ai/cli/index.ts';
 import { cliChat, engineLabel } from '../ai/cli/engines.ts';
 import { lessonRef, requireSubject } from './catalog.ts';
 import { fileText } from './library.ts';
+import { getPlan } from './plans.ts';
 
 type AiIn = ReturnType<typeof TeacherAiInput.parse>;
 
@@ -104,6 +105,20 @@ function lessonBlock(l: LessonCtx): string {
     .join('\n');
 }
 
+/** Giáo án gửi kèm khi tạo slide: nội dung giáo viên đã soạn (không có thông tin học sinh). */
+function planBlock(p: PlanDto): string {
+  const acts = p.data.activities
+    .map((a, i) => {
+      const label = ACTIVITY_KINDS.find((k) => k.id === a.kind)?.label ?? a.kind;
+      return [`${i + 1}. ${label}: ${a.title} (${a.minutes} phút)`, a.goal && `Mục tiêu: ${a.goal}`, a.teacher && `Giáo viên:\n${a.teacher}`, a.students && `Học sinh:\n${a.students}`].filter(Boolean).join('\n');
+    })
+    .join('\n\n');
+  return [`Giáo án của giáo viên (bám sát nội dung này, giữ đúng trình tự hoạt động): ${p.title}, ${p.durationMin} phút`, p.data.objectives && `Yêu cầu cần đạt:\n${p.data.objectives}`, acts]
+    .filter(Boolean)
+    .join('\n\n')
+    .slice(0, 15000);
+}
+
 export function buildPrompt(ctx: AppContext, actor: Actor, i: AiIn): { system: string; user: string; subjectId: string; grade: number } {
   const { l, subjectId } = lessonCtx(ctx, actor, i);
   const extra = i.instruction.trim() ? `\n\nYêu cầu thêm của giáo viên: ${i.instruction.trim()}` : '';
@@ -118,6 +133,15 @@ Trả về JSON: {"objectives": "yêu cầu cần đạt về kiến thức, kĩ
     user = `${lessonBlock(l)}\n\nNhiệm vụ: Tạo ${i.count} câu hỏi kiểm tra bám sát yêu cầu cần đạt. Dạng câu: ${typeText}. Mức độ: ${levelText}.
 Quy ước: mcq có đúng 4 lựa chọn, chỉ một đáp án đúng, các phương án nhiễu hợp lý; tf là một nhận định để học sinh chọn Đúng hoặc Sai; fill là câu có chỗ trống "..." và đáp án ngắn; essay là câu tự luận kèm hướng dẫn chấm.
 Trả về JSON: {"questions": [{"type": "mcq|tf|fill|essay", "level": 1|2|3, "stem": "nội dung câu hỏi", "options": ["...", "...", "...", "..."] (chỉ với mcq), "answer": "chữ cái đáp án đúng với mcq; A (Đúng) hoặc B (Sai) với tf; đáp án với fill; hướng dẫn chấm với essay", "explanation": "lời giải ngắn"}]}${extra}`;
+  } else if (i.task === 'slides') {
+    const plan = i.planId ? `\n\n${planBlock(getPlan(ctx, actor, i.planId))}` : '';
+    const n = Math.max(5, Math.min(i.count, 30));
+    user = `${lessonBlock(l)}${plan}\n\nNhiệm vụ: Soạn khoảng ${n} slide trình chiếu cho tiết dạy, theo trình tự 4 hoạt động: Khởi động, Khám phá, Luyện tập, Vận dụng.
+Quy ước:
+- Slide là phần học sinh nhìn trên màn hình: chữ ngắn, dễ đọc; mỗi slide tối đa 6 dòng, mỗi dòng không quá 15 từ. Lời giảng, câu dẫn, cách tổ chức và đáp án chi tiết của giáo viên đặt trong "notes".
+- layout là một trong: "title" (trang bìa: title là tên bài, body là môn – lớp), "section" (mở đầu một hoạt động: title là tên hoạt động, body là một dòng dẫn ngắn hoặc thời gian), "bullets" (title và body nhiều dòng), "two_col" (title; body là cột trái, right là cột phải), "question" (title là câu hỏi, options là 4 lựa chọn ngắn, answer là chữ cái đáp án đúng), "end" (kết thúc, dặn dò).
+- Slide đầu là "title", slide cuối là "end"; mỗi hoạt động mở đầu bằng một slide "section"; phần Luyện tập có 2–4 slide "question".
+Trả về JSON: {"slides": [{"layout": "title|section|bullets|two_col|question|end", "title": "...", "body": "các dòng cách nhau bằng \\n", "right": "chỉ với two_col", "options": ["..."] (chỉ với question), "answer": "A" (chỉ với question), "notes": "ghi chú cho giáo viên"}]}${extra}`;
   } else {
     const kinds = (i.wsKinds.length ? i.wsKinds : ['fill', 'mcq']).map((k) => `${k} (${WS_KINDS.find((w) => w.id === k)!.label})`).join(', ');
     user = `${lessonBlock(l)}\n\nNhiệm vụ: Soạn phiếu bài tập in khổ A4 cho học sinh, mức ${WS_LEVELS.find((w) => w.id === i.wsLevel)!.label}, gồm các phần: ${kinds}; mỗi phần khoảng ${Math.min(i.count, 10)} câu.
@@ -130,6 +154,7 @@ Trả về JSON: {"sections": [{"kind": "fill|match|mcq|essay", "title": "lệnh
 function normalize(i: AiIn, json: unknown): unknown {
   if (i.task === 'lesson_plan') return normalizePlan(json, i.durationMin);
   if (i.task === 'questions') return { questions: normalizeAiQuestions(json, i.level ?? 1) };
+  if (i.task === 'slides') return normalizeDeck(json);
   return normalizeWorksheet(json);
 }
 

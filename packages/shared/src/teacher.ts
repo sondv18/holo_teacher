@@ -2,6 +2,7 @@
 // Nghiệp vụ HOLO Teacher: danh mục chương trình, giáo án, ngân hàng câu hỏi, đề thi, phiếu bài tập, kho học liệu, lớp học.
 // Mọi quy tắc có mã BR-xx: docs/02-dac-ta.md.
 import { z } from 'zod';
+import type { SlideDeckListItemDto } from './slides.ts';
 
 const str = (max: number) => z.string().trim().max(max);
 const optStr = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
@@ -612,6 +613,7 @@ export interface LessonOverviewDto {
   lesson: LessonRefDto;
   plans: PlanListItemDto[];
   worksheets: WorksheetListItemDto[];
+  slides: SlideDeckListItemDto[];
   questionCount: Record<QType, number>;
   questionByLevel: Record<string, number>;
   exams: ExamListItemDto[];
@@ -620,7 +622,7 @@ export interface LessonOverviewDto {
 
 export interface DashboardDto {
   aiMode: 'off' | 'subscription' | 'online' | 'offline';
-  counts: { plans: number; questions: number; exams: number; worksheets: number; library: number; classes: number; students: number; lessons: number };
+  counts: { plans: number; questions: number; exams: number; worksheets: number; slides: number; library: number; classes: number; students: number; lessons: number };
   recentPlans: PlanListItemDto[];
   recentExams: ExamListItemDto[];
   recentWorksheets: WorksheetListItemDto[];
@@ -628,14 +630,16 @@ export interface DashboardDto {
 
 // ---------- AI hỗ trợ giáo viên
 export const TeacherAiInput = z.object({
-  task: z.enum(['lesson_plan', 'questions', 'worksheet']),
+  task: z.enum(['lesson_plan', 'questions', 'worksheet', 'slides']),
+  /** slides: dựng theo giáo án đã soạn (giáo án của chính giáo viên) */
+  planId: optId,
   lessonId: optId,
   subjectId: optId,
   grade: z.number().int().min(1).max(12).nullish().transform((v) => v ?? null),
   /** Tên bài khi không chọn bài trong danh mục */
   title: str(200).default(''),
   durationMin: z.number().int().min(5).max(300).default(35),
-  /** questions: số câu; worksheet: số câu mỗi phần */
+  /** questions: số câu; worksheet: số câu mỗi phần; slides: số slide */
   count: z.number().int().min(1).max(30).default(10),
   /** questions: mức độ (trống = trộn 3 mức) */
   level: z.number().int().min(1).max(3).nullish().transform((v) => (v ?? null) as Level | null),

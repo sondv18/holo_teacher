@@ -35,10 +35,11 @@ Trình khởi chạy Windows (C#)  ── chạy node.exe kèm sẵn
 | `questions` | Câu hỏi: môn, lớp, chương, bài, mức, dạng, lựa chọn, đáp án, lời giải, điểm, nguồn, dấu vân tay chống trùng, số lần dùng |
 | `exams` | Thông tin đề, ma trận, bản chụp câu hỏi đề gốc, các mã đề (thứ tự câu, thứ tự lựa chọn), hạt giống ngẫu nhiên |
 | `worksheets` | Phiếu bài tập (JSON các phần) |
+| `slide_decks` | Bộ slide bài giảng (JSON các slide, mẫu giao diện, giáo án gắn kèm) |
 | `library_files` | File trong kho (nội dung BLOB, sha256, chữ trích để tìm) |
 | `classes`, `students` | Lớp theo năm học, học sinh |
 
-Migration chỉ thêm mới (`0001_init`, `0002_teacher`), không sửa migration đã phát hành.
+Migration chỉ thêm mới (`0001_init`, `0002_teacher`, `0003_slides`), không sửa migration đã phát hành.
 
 ## 3. Phân quyền
 
@@ -95,6 +96,15 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 - **BR-33** Tạo phiếu từ ngân hàng không cần AI: trắc nghiệm/đúng sai → phần khoanh, điền khuyết → phần điền, tự luận → phần tự luận.
 - **BR-34** In bản học sinh và bản có đáp án; cột phải của bài nối được đảo cố định theo phiếu để bản in và bản Word giống nhau.
 
+### Slide bài giảng
+
+- **BR-70** Bộ slide khổ 16:9 thuộc giáo viên tạo ra (như BR-02), gắn môn, lớp, bài học và tùy chọn một giáo án của chính giáo viên đó (gắn giáo án của người khác → 404). Bố cục slide: trang bìa, mở đầu hoạt động, nội dung, hai cột, câu hỏi trắc nghiệm, kết thúc. Mỗi slide có ghi chú cho giáo viên, không hiện cho học sinh.
+- **BR-71** Một bộ có 1–80 slide; slide phải có nội dung; slide câu hỏi cần câu hỏi, ít nhất 2 lựa chọn không trống và đáp án là một chữ cái trong các lựa chọn.
+- **BR-72** Bảy mẫu giao diện (slide mẫu): Xanh cổ điển, Tươi sáng, Thiên nhiên, Bảng xanh, Biển xanh, Kẹo ngọt, Tối giản; đổi mẫu không đổi nội dung. Cỡ chữ tự co theo lượng chữ để vừa khung (tối thiểu 14 pt).
+- **BR-73** Xem trước, trình chiếu trên trình duyệt và file PowerPoint dùng chung một bố cục. Slide câu hỏi khi trình chiếu và trong file .pptx có thêm một bước hiện đáp án (tô xanh ô đúng); ghi chú vào phần Notes của PowerPoint; thông tin file không ghi tên người dùng.
+- **BR-74** Dựng slide không cần AI: từ giáo án → bìa, mục tiêu (yêu cầu cần đạt), mỗi hoạt động một slide mở đầu (tên, thời lượng) và một slide nội dung (việc của học sinh trên slide, việc của giáo viên vào ghi chú), tùy chọn chèn tối đa 5 câu trắc nghiệm/đúng sai của bài sau hoạt động Luyện tập, slide kết thúc; chỉ có bài học → khung 4 hoạt động có sẵn tên bài và yêu cầu cần đạt.
+- **BR-75** AI tạo slide (việc `slides`): gửi thông tin bài như BR-61, kèm nội dung giáo án đã gắn nếu có; kết quả chuẩn hóa (bố cục lạ → nội dung, câu hỏi thiếu đáp án → slide nội dung để giáo viên sửa) và là bản nháp như BR-62.
+
 ### Kho học liệu
 
 - **BR-40** Mỗi file tối đa 20 MB.
@@ -113,7 +123,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 - **BR-60** Chế độ AI của hệ thống: *không AI* → mọi lệnh AI bị từ chối (409 `AI_OFF`), không gọi mạng; *offline* → chỉ dùng AI địa chỉ nội bộ (Ollama); *online* → chỉ dùng AI qua Internet có key; *thuê bao* → chỉ dùng Claude/Codex CLI cài trên máy, đăng nhập bằng thuê bao người dùng (không API key, không fallback API; không xác nhận được là thuê bao thì dừng), chỉ ở bản chạy trên máy và chỉ nhận yêu cầu từ chính máy đó. Chỉ quản trị đổi chế độ.
 - **BR-61** Lời nhắc gửi AI chỉ gồm: tên bài, môn, lớp, yêu cầu cần đạt, nội dung trọng tâm, tài liệu giáo viên chọn trong kho (chữ trích, cắt giới hạn), yêu cầu thêm giáo viên gõ. Không bao giờ gồm dữ liệu học sinh. Giáo viên xem được toàn bộ lời nhắc trước khi gửi.
 - **BR-62** Kết quả AI là JSON, được chuẩn hóa (BR-12, BR-22) rồi hiện thành bản nháp có nhãn "Bản nháp do AI tạo"; chỉ lưu khi giáo viên bấm Lưu.
-- **BR-63** Mỗi lượt AI ghi nhận token, chi phí ước tính, việc (giáo án/câu hỏi/phiếu), người, model.
+- **BR-63** Mỗi lượt AI ghi nhận token, chi phí ước tính, việc (giáo án/câu hỏi/phiếu/slide), người, model.
 - **BR-64** Key AI mã hóa AES-256-GCM bằng `secret.key` (hoặc `TC_SECRET`), không bao giờ trả về trình duyệt.
 - **BR-65** Chữ hiện dần (SSE), có nút Dừng; lỗi AI không làm mất dữ liệu đang soạn.
 
@@ -127,6 +137,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 | `/questions?lessonId=&ai=1` | Ngân hàng câu hỏi |
 | `/exams`, `/exams/:id` | Đề kiểm tra; ma trận, sinh đề, xuất |
 | `/worksheets`, `/worksheets/:id` | Phiếu bài tập |
+| `/slides`, `/slides/:id`, `/slides/new?planId=&lessonId=&theme=&ai=1` | Slide bài giảng: slide mẫu, soạn slide, trình chiếu, tải PowerPoint |
 | `/library` | Kho học liệu |
 | `/classes`, `/classes/:id` | Lớp học, học sinh |
 | `/catalog?unit=` | Chương trình |
@@ -143,6 +154,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 | Câu hỏi | `GET /questions?subjectId&grade&unitId&lessonId&level&type&q`, `POST /questions`, `POST /questions/bulk`, `POST /questions/delete`, `PUT/DELETE /questions/:id`, `POST /questions/import` (`format`: text/docx/xlsx, `commit`), `GET /questions-template.xlsx` |
 | Đề | `GET/POST /exams`, `GET/PUT/DELETE /exams/:id`, `POST /exams/:id/generate`, `POST /exams/:id/copy`, `GET /exams/:id/export?kind=variant&code=|answers|spec` |
 | Phiếu | `GET /worksheets/draft-from-bank?lessonId&level`, `GET/POST /worksheets`, `GET/PUT/DELETE /worksheets/:id`, `GET /worksheets/:id/export?answers=1` |
+| Slide | `GET /slides/draft?planId&lessonId&questions=1`, `GET/POST /slides`, `GET/PUT/DELETE /slides/:id`, `GET /slides/:id/export` (.pptx) |
 | Kho | `GET/POST /library`, `PUT/DELETE /library/:id`, `GET /library/:id/download` |
 | Lớp | `GET/POST /classes`, `GET/PUT/DELETE /classes/:id`, `POST/PUT/DELETE /classes/:id/students[/:sid]`, `POST /classes/:id/import`, `GET /students-template.xlsx` |
 | AI | `GET/PUT /ai/mode`, `POST /ai/preview`, `POST /ai/run` (SSE: `start`, `delta`, `done`, `error`), `GET /ai/usage?by=task|user|model`, `/ai/providers` |

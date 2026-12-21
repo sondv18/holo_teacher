@@ -18,17 +18,18 @@ Kết quả AI luôn là **bản nháp**: giáo viên đọc, sửa rồi mới 
 ## Tính năng bản 0.1.0
 
 - **Chương trình**: môn → lớp → bộ sách → chương/chủ đề → bài học, kèm yêu cầu cần đạt và nội dung trọng tâm. Có sẵn dữ liệu mẫu tự soạn cho Toán 2–3, Tiếng Việt 3, Tiếng Anh 3 (không chép sách giáo khoa).
-- **Từ một bài học**: chọn bài một lần, đi tiếp giáo án → phiếu bài tập → câu hỏi → đề kiểm tra của chính bài đó.
+- **Từ một bài học**: chọn bài một lần, đi tiếp giáo án → slide → phiếu bài tập → câu hỏi → đề kiểm tra của chính bài đó.
 - **Giáo án**: mẫu 4 hoạt động (Khởi động, Khám phá, Luyện tập, Vận dụng) chia sẵn thời lượng; AI soạn nháp; lưu làm mẫu và dùng lại cho bài khác; xuất Word và in/PDF.
 - **Ngân hàng câu hỏi**: trắc nghiệm, đúng/sai, điền khuyết, tự luận; 3 mức (Nhận biết, Kết nối, Vận dụng); nhập từ Excel (có file mẫu), Word hoặc dán văn bản, có xem trước và bỏ câu trùng; AI tạo câu hỏi để giáo viên chọn câu giữ lại.
 - **Đề kiểm tra**: ma trận theo bài/chương × mức × dạng câu, báo ngay số câu còn thiếu trong ngân hàng; sinh nhiều mã đề (101, 102…), đảo câu trong từng phần và đảo phương án trắc nghiệm, đáp án tự theo đúng mã; xuất Word đề từng mã, đáp án và thang điểm, ma trận + bản đặc tả; in/PDF.
+- **Slide bài giảng**: dựng từ giáo án (mỗi hoạt động một slide mở đầu và một slide nội dung, việc của giáo viên vào ghi chú, chèn câu trắc nghiệm của bài) hoặc AI tạo; 7 slide mẫu (Xanh cổ điển, Tươi sáng, Bảng xanh…); slide câu hỏi có bước hiện đáp án; trình chiếu ngay trên trình duyệt hoặc tải PowerPoint (.pptx).
 - **Phiếu bài tập A4**: điền vào chỗ trống, nối cột, khoanh đáp án đúng, tự luận có dòng kẻ; mức Cơ bản/Chuẩn/Nâng cao; lấy câu từ ngân hàng hoặc AI tạo; in bản học sinh và bản có đáp án.
 - **Kho học liệu cá nhân**: tải lên tối đa 20 MB mỗi file, phân loại theo loại/môn/lớp/năm học/thẻ, tìm cả trong nội dung file Word/Excel/văn bản.
 - **Lớp học (tối thiểu)**: lớp theo năm học, danh sách học sinh, nhập từ Excel có xem trước.
 - **Tài khoản**: quản trị và giáo viên; giáo viên chỉ thấy tài liệu của mình, chương trình dùng chung.
 - **Hướng dẫn trong ứng dụng**: lần đăng nhập đầu, hướng dẫn đi liền mạch qua các màn chính (giáo viên 9 màn, quản trị thêm Cài đặt AI); nút ❓ ở mọi màn, trang Hướng dẫn để xem lại hoặc tiếp tục, danh sách 6 việc cần làm tự đánh dấu theo dữ liệu. Xem [docs/onboarding.md](docs/onboarding.md).
 
-Chưa có ở bản này (xem [kế hoạch](docs/03-ke-hoach.md)): chấm bài từ ảnh, slide PowerPoint, trò chơi, nhận xét học sinh bằng AI, thời khóa biểu, hỏi đáp trên kho tài liệu (RAG).
+Chưa có ở bản này (xem [kế hoạch](docs/03-ke-hoach.md)): chấm bài từ ảnh, trò chơi, nhận xét học sinh bằng AI, thời khóa biểu, hỏi đáp trên kho tài liệu (RAG).
 
 ## Chạy khi phát triển
 

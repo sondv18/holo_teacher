@@ -140,6 +140,16 @@ export function AiDialog<T = any>({
               </Field>
             </div>
           )}
+          {base.task === 'slides' && (
+            <div className="flex flex-wrap items-end gap-4">
+              <Field label={t('Số slide')} className="w-28">
+                <Input type="number" min={5} max={30} value={p.count ?? 12} onChange={(e) => set({ count: Math.max(5, Math.min(30, Number(e.target.value) || 5)) })} />
+              </Field>
+              <div className="pb-2 text-sm text-slate-600">
+                {base.planId ? t('AI soạn theo giáo án đã gắn với bộ slide này.') : t('Chưa gắn giáo án: AI soạn theo bài học. Bấm "Dựng từ giáo án" trước nếu muốn AI bám theo giáo án của bạn.')}
+              </div>
+            </div>
+          )}
           {base.task === 'worksheet' && (
             <div className="flex flex-wrap gap-4">
               <Field label={t('Mức phân hóa')} className="w-40">

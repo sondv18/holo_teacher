@@ -26,7 +26,7 @@
 
 ### V3 — Trợ lý đầy đủ
 
-- **Slide PowerPoint** (đưa ra khỏi phạm vi 0.1.0) từ giáo án: mỗi hoạt động một nhóm slide, xuất .pptx.
+- ~~**Slide PowerPoint** từ giáo án~~: đã làm (BR-70..BR-75): dựng từ giáo án hoặc AI, 7 slide mẫu, trình chiếu trên trình duyệt, xuất .pptx. Còn lại: chèn hình ảnh từ kho học liệu vào slide, lưu bộ slide làm mẫu riêng.
 - **Trò chơi học tập** (đưa ra khỏi phạm vi 0.1.0): ô chữ, lật thẻ, ai nhanh hơn… dựng từ ngân hàng câu hỏi, chạy trên trình duyệt máy chiếu.
 - **Thời khóa biểu** (đưa ra khỏi phạm vi 0.1.0): lịch dạy cá nhân, nhắc tiết, gắn giáo án vào tiết.
 - **Hỏi đáp trên kho tài liệu — RAG** (đưa ra khỏi phạm vi 0.1.0): lập chỉ mục kho học liệu, AI trả lời và soạn bài có trích nguồn từ tài liệu của chính giáo viên; ưu tiên chạy offline.

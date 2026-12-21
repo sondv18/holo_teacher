@@ -57,11 +57,12 @@ export const AI_MODES: { id: AiMode; label: string; hint: string }[] = [
 ];
 
 /** Việc AI làm trong HOLO Teacher. Kết quả luôn là bản nháp để giáo viên duyệt, sửa rồi mới lưu. */
-export type AiTask = 'lesson_plan' | 'questions' | 'worksheet';
+export type AiTask = 'lesson_plan' | 'questions' | 'worksheet' | 'slides';
 export const AI_TASK_LABELS: Record<AiTask, string> = {
   lesson_plan: 'Soạn giáo án',
   questions: 'Tạo câu hỏi',
   worksheet: 'Tạo phiếu bài tập',
+  slides: 'Tạo slide bài giảng',
 };
 
 /** AI chạy qua chương trình dòng lệnh (CLI) đã cài trên máy, dùng thuê bao người dùng đã đăng nhập. */

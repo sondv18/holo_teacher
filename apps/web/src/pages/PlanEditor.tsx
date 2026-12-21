@@ -294,7 +294,12 @@ function PlanEditor() {
         ) : (
           <span />
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {!isNew && !isTemplate && (
+            <Link to={`/slides/new?planId=${id}`}>
+              <Button variant="outline">{t('Tạo slide từ giáo án →')}</Button>
+            </Link>
+          )}
           {f.place.lessonId && (
             <Link to={`/worksheets/new?lessonId=${f.place.lessonId}`}>
               <Button variant="outline">{t('Tiếp: tạo phiếu bài tập →')}</Button>

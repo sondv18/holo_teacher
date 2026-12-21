@@ -11,7 +11,7 @@ export function requireAdmin(actor: Actor): void {
   if (!isSystemAdmin(actor.role)) throw forbidden();
 }
 
-export type OwnedTable = 'lesson_plans' | 'questions' | 'exams' | 'worksheets' | 'library_files' | 'classes';
+export type OwnedTable = 'lesson_plans' | 'questions' | 'exams' | 'worksheets' | 'slide_decks' | 'library_files' | 'classes';
 
 /** Lấy bản ghi thuộc giáo viên (admin: mọi bản ghi). */
 export function requireOwned(ctx: AppContext, actor: Actor, table: OwnedTable, id: string, what: string): Row {

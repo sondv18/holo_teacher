@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Từ một bài học": chọn bài một lần, tạo giáo án → phiếu bài tập → câu hỏi → đề kiểm tra (đề xuất sản phẩm mục 04).
+// "Từ một bài học": chọn bài một lần, tạo giáo án → slide → phiếu bài tập → câu hỏi → đề kiểm tra (đề xuất sản phẩm mục 04).
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ClipboardList, FileQuestion, FileText, FolderOpen, NotebookPen, Sparkles } from 'lucide-react';
+import { ArrowRight, ClipboardList, FileQuestion, FileText, FolderOpen, NotebookPen, Presentation, Sparkles } from 'lucide-react';
 import { LEVELS, QTYPES, type LessonOverviewDto } from '@teacher/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
@@ -83,7 +83,7 @@ function Hub({ id }: { id: string }) {
     queryFn: () => api.get<LessonOverviewDto>(`/lessons/${id}/overview`),
   });
   if (!q.data) return <Loading />;
-  const { lesson, plans, worksheets, exams, questionCount, questionByLevel, library } = q.data;
+  const { lesson, plans, slides, worksheets, exams, questionCount, questionByLevel, library } = q.data;
   const info = lessonInfo(cat, id);
   const totalQ = Object.values(questionCount).reduce((a, b) => a + b, 0);
   const dl = (url: string, name: string) => download(url, name).catch((e) => toast(errMsg(e), 'error'));
@@ -147,12 +147,41 @@ function Hub({ id }: { id: string }) {
               items={plans.map((p) => ({
                 to: `/plans/${p.id}`,
                 title: p.title,
-                onWord: () => dl(`/plans/${p.id}/export`, 'giao-an.docx'),
+                onFile: () => dl(`/plans/${p.id}/export`, 'giao-an.docx'),
               }))}
             />
           </Step>
           <Step
             n={2}
+            icon={<Presentation size={18} />}
+            title={t('Slide bài giảng')}
+            actions={
+              <>
+                <Link to={plans[0] ? `/slides/new?planId=${plans[0].id}` : `/slides/new?lessonId=${id}`}>
+                  <Button size="sm" variant="outline">
+                    {plans[0] ? t('Dựng từ giáo án') : t('Tạo slide')}
+                  </Button>
+                </Link>
+                <Link to={`/slides/new?lessonId=${id}&ai=1`}>
+                  <Button size="sm" variant="ai">
+                    <Sparkles size={14} /> {t('AI tạo slide')}
+                  </Button>
+                </Link>
+              </>
+            }
+          >
+            <ItemList
+              empty={t('Chưa có slide cho bài này')}
+              items={slides.map((d) => ({
+                to: `/slides/${d.id}`,
+                title: d.title,
+                onFile: () => dl(`/slides/${d.id}/export`, 'slide.pptx'),
+                fileLabel: 'PowerPoint',
+              }))}
+            />
+          </Step>
+          <Step
+            n={3}
             icon={<FileText size={18} />}
             title={t('Phiếu bài tập')}
             actions={
@@ -175,12 +204,12 @@ function Hub({ id }: { id: string }) {
               items={worksheets.map((w) => ({
                 to: `/worksheets/${w.id}`,
                 title: w.title,
-                onWord: () => dl(`/worksheets/${w.id}/export`, 'phieu.docx'),
+                onFile: () => dl(`/worksheets/${w.id}/export`, 'phieu.docx'),
               }))}
             />
           </Step>
           <Step
-            n={3}
+            n={4}
             icon={<FileQuestion size={18} />}
             title={t('Câu hỏi trong ngân hàng')}
             actions={
@@ -205,7 +234,7 @@ function Hub({ id }: { id: string }) {
             </div>
           </Step>
           <Step
-            n={4}
+            n={5}
             icon={<ClipboardList size={18} />}
             title={t('Đề kiểm tra')}
             actions={
@@ -249,7 +278,7 @@ function Hub({ id }: { id: string }) {
   );
 }
 
-function ItemList({ items, empty }: { items: { to: string; title: string; onWord?: () => void }[]; empty: string }) {
+function ItemList({ items, empty }: { items: { to: string; title: string; onFile?: () => void; fileLabel?: string }[]; empty: string }) {
   if (!items.length) return <div className="text-sm text-slate-500">{empty}</div>;
   return (
     <ul className="divide-y divide-slate-100">
@@ -258,9 +287,9 @@ function ItemList({ items, empty }: { items: { to: string; title: string; onWord
           <Link to={i.to} className="truncate font-medium hover:text-brand-700">
             {i.title}
           </Link>
-          {i.onWord && (
-            <Button size="xs" variant="ghost" onClick={i.onWord}>
-              Word
+          {i.onFile && (
+            <Button size="xs" variant="ghost" onClick={i.onFile}>
+              {i.fileLabel ?? 'Word'}
             </Button>
           )}
         </li>
