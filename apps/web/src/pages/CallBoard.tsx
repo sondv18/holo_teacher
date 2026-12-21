@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Gọi lên bảng theo danh sách lớp (BR-54..BR-57): vòng quay / chạy tên, gọi 1 bạn, theo cặp, chia nhóm, kèm câu hỏi của bài.
+// Gọi lên bảng theo danh sách lớp (BR-54..BR-59): vòng quay, chạy tên, hộp quà bí mật, đua thú, bóng bay; gọi 1 bạn, theo cặp,
+// chia nhóm, kèm câu hỏi của bài; hiện ảnh đại diện (con vật hoặc ảnh) của học sinh.
 // Chạy hoàn toàn trên trình duyệt: danh sách lớp không gửi đi đâu, không dùng AI. Lượt đã gọi, bạn vắng lưu trên máy này.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Expand, RotateCcw, Shuffle, Undo2, Volume2, VolumeX } from 'lucide-react';
-import { letterOf, makeGroups, pickStudents, remainingPool, shortNames, TF_OPTIONS, wheelTarget, type ClassDto, type QuestionDto, type StudentDto } from '@teacher/shared';
+import { classAvatars, letterOf, makeGroups, pickStudents, remainingPool, shortNames, shuffle, TF_OPTIONS, wheelTarget, withDecoys, type ClassDto, type QuestionDto, type StudentDto } from '@teacher/shared';
+import { Avatar } from '../components/Avatar.tsx';
+import { Balloons, beep, ding, GAME_CSS, GAME_MS, GiftBoxes, Race } from '../components/CallGames.tsx';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast } from '../lib/store.ts';
@@ -15,7 +18,17 @@ import { Badge, Button, Card, Input, Loading, PageHeader, cx } from '../componen
 
 type ClassFull = ClassDto & { students: StudentDto[] };
 type Mode = 'one' | 'pair' | 'groups';
-type Style = 'wheel' | 'slot';
+type Style = 'wheel' | 'slot' | 'gift' | 'race' | 'balloon';
+const STYLES: Style[] = ['wheel', 'slot', 'gift', 'race', 'balloon'];
+/** Trận đua / chùm bóng có tối đa bấy nhiêu bạn cho dễ nhìn trên máy chiếu. */
+const RACE_MAX = 12;
+const BALLOON_MAX = 15;
+interface Game {
+  ids: string[];
+  target: string | null;
+  runKey: number;
+  auto: boolean;
+}
 
 // ---------- lưu trên máy (chỉ mã học sinh, không lưu tên)
 interface Saved {
@@ -30,34 +43,13 @@ function load(classId: string): Saved {
   const def: Saved = { called: [], absent: [], absentDay: today(), sound: true, style: 'wheel' };
   try {
     const s = { ...def, ...(JSON.parse(localStorage.getItem(`holo-call:${classId}`) ?? '{}') as Partial<Saved>) };
+    if (!STYLES.includes(s.style)) s.style = 'wheel';
     // BR-54: danh sách vắng chỉ dùng trong ngày
     return s.absentDay === today() ? s : { ...s, absent: [], absentDay: today() };
   } catch {
     return def;
   }
 }
-
-// ---------- âm thanh ngắn (Web Audio, không tải file)
-let audio: AudioContext | null = null;
-function beep(freq: number, ms: number, vol = 0.05) {
-  try {
-    audio ??= new AudioContext();
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.frequency.value = freq;
-    g.gain.value = vol;
-    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + ms / 1000);
-    o.connect(g).connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + ms / 1000);
-  } catch {
-    // trình duyệt không hỗ trợ: bỏ qua
-  }
-}
-const ding = () => {
-  beep(880, 180, 0.08);
-  setTimeout(() => beep(1320, 320, 0.08), 150);
-};
 
 const COLORS = ['#2563eb', '#f59e0b', '#16a34a', '#db2777', '#7c3aed', '#0891b2', '#ea580c', '#65a30d'];
 const SPIN_MS = 4500;
@@ -78,6 +70,7 @@ function Board({ cls }: { cls: ClassFull }) {
   }, [cls.id, s]);
   const ids = useMemo(() => cls.students.map((x) => x.id), [cls.students]);
   const byId = useMemo(() => new Map(cls.students.map((x) => [x.id, x])), [cls.students]);
+  const avatars = useMemo(() => classAvatars(cls.students), [cls.students]);
   const labels = useMemo(() => {
     const ls = shortNames(cls.students.map((x) => x.fullName));
     return new Map(cls.students.map((x, i) => [x.id, ls[i]!]));
@@ -86,7 +79,14 @@ function Board({ cls }: { cls: ClassFull }) {
   const called = s.called.filter((x) => byId.has(x));
   const absent = s.absent.filter((x) => byId.has(x));
   const pool = remainingPool(ids, called, absent);
+  const name = (sid: string) => byId.get(sid)?.fullName ?? '';
+  const orderOf = (sid: string) => called.indexOf(sid) + 1;
   const present = ids.length - absent.length;
+  const presentIds = ids.filter((x) => !absent.includes(x));
+  const presentKey = presentIds.join(',');
+  // Hộp quà: mỗi bạn có mặt một hộp, thứ tự trộn (giữ nguyên tới khi danh sách có mặt đổi)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const giftOrder = useMemo(() => shuffle(presentIds, Math.random), [presentKey]);
 
   const [mode, setMode] = useState<Mode>('one');
   const [picked, setPicked] = useState<string[]>([]);
@@ -95,6 +95,8 @@ function Board({ cls }: { cls: ClassFull }) {
   // Danh sách trên vòng quay đứng yên trong lúc quay
   const [wheelIds, setWheelIds] = useState<string[]>([]);
   const [flash, setFlash] = useState<string[]>([]);
+  const [game, setGame] = useState<Game>({ ids: [], target: null, runKey: 0, auto: true });
+  const [showCard, setShowCard] = useState(true);
   const [groupSize, setGroupSize] = useState(4);
   const [groups, setGroups] = useState<string[][]>([]);
   const stage = useRef<HTMLDivElement>(null);
@@ -129,6 +131,7 @@ function Board({ cls }: { cls: ClassFull }) {
     (who: string[]) => {
       setSpinning(false);
       setPicked(who);
+      setShowCard(true);
       setS((x) => ({ ...x, called: [...x.called.filter((c) => byId.has(c)), ...who.filter((w) => !x.called.includes(w))] }));
       if (s.sound) ding();
       if (withQ) drawQuestion();
@@ -154,6 +157,19 @@ function Board({ cls }: { cls: ClassFull }) {
     }
     setPicked([]);
     setSpinning(true);
+    const target = who[0]!;
+    const fresh = pool.length ? pool : presentIds;
+    if (mode === 'one' && s.style === 'gift') {
+      setGame({ ids: [], target, runKey: Date.now(), auto: true });
+      setTimeout(() => finish(who), GAME_MS.giftAuto);
+      return;
+    }
+    if (mode === 'one' && (s.style === 'race' || s.style === 'balloon')) {
+      const race = s.style === 'race';
+      setGame({ ids: withDecoys(target, fresh, presentIds, race ? RACE_MAX : BALLOON_MAX), target, runKey: Date.now(), auto: true });
+      setTimeout(() => finish(who), race ? GAME_MS.race + 200 : GAME_MS.balloon);
+      return;
+    }
     if (mode === 'one' && s.style === 'wheel') {
       const list = pool.length ? pool : ids.filter((x) => !absent.includes(x));
       setWheelIds(list);
@@ -190,7 +206,22 @@ function Board({ cls }: { cls: ClassFull }) {
       setFlash([]);
       finish(who);
     }, tm + 100);
-  }, [spinning, mode, ids, absent, groupSize, s.sound, s.style, called, pool, finish]);
+  }, [spinning, mode, ids, absent, groupSize, s.sound, s.style, called, pool, presentIds, finish]);
+
+  /** Hộp quà: học sinh tự chọn một hộp chưa mở. */
+  const chooseBox = (id: string) => {
+    if (spinning || called.includes(id) || absent.includes(id)) return;
+    setPicked([]);
+    setSpinning(true);
+    setGame({ ids: [], target: id, runKey: Date.now(), auto: false });
+    setTimeout(() => finish([id]), GAME_MS.giftDirect);
+  };
+  const gp = { avatars, labels, sound: s.sound };
+  const card = !spinning && picked.length > 0 && showCard && (
+    <button type="button" className="absolute inset-0 z-20 flex items-center justify-center" title={t('Bấm để ẩn')} onClick={() => setShowCard(false)}>
+      <Result picked={picked} name={name} avatar={(x) => avatars.get(x) ?? ''} orderOf={orderOf} total={present} />
+    </button>
+  );
 
   // Phím cách / Enter để quay (khi không gõ trong ô nhập)
   useEffect(() => {
@@ -222,8 +253,6 @@ function Board({ cls }: { cls: ClassFull }) {
     setPicked([]);
   };
   const fullscreen = () => void stage.current?.requestFullscreen?.().catch(() => undefined);
-  const name = (sid: string) => byId.get(sid)?.fullName ?? '';
-  const orderOf = (sid: string) => called.indexOf(sid) + 1;
 
   if (!cls.students.length)
     return (
@@ -255,6 +284,7 @@ function Board({ cls }: { cls: ClassFull }) {
       />
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <div ref={stage} className="min-w-0 space-y-4 [&:fullscreen]:overflow-auto [&:fullscreen]:bg-white [&:fullscreen]:p-6">
+          <style>{GAME_CSS}</style>
           <Card>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <Seg<Mode>
@@ -275,10 +305,14 @@ function Board({ cls }: { cls: ClassFull }) {
                   onChange={(v) => {
                     setS((x) => ({ ...x, style: v }));
                     setPicked([]);
+                    setGame({ ids: [], target: null, runKey: 0, auto: true });
                   }}
                   items={[
                     { id: 'wheel', label: t('Vòng quay') },
                     { id: 'slot', label: t('Chạy tên') },
+                    { id: 'gift', label: t('Hộp quà bí mật') },
+                    { id: 'race', label: t('Đua thú') },
+                    { id: 'balloon', label: t('Bóng bay') },
                   ]}
                 />
               )}
@@ -295,25 +329,37 @@ function Board({ cls }: { cls: ClassFull }) {
               <GroupsView groups={groups} name={name} />
             ) : mode === 'one' && s.style === 'wheel' ? (
               <div className="relative">
-                <Wheel ids={(spinning || picked.length) && wheelIds.length ? wheelIds : pool} labels={labels} angle={angle} spinning={spinning} />
-                {!spinning && picked.length > 0 && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Result picked={picked} name={name} orderOf={orderOf} total={present} />
-                  </div>
+                <Wheel ids={(spinning || picked.length) && wheelIds.length ? wheelIds : pool} labels={labels} avatars={avatars} angle={angle} spinning={spinning} />
+                {card}
+              </div>
+            ) : mode === 'one' && s.style === 'gift' ? (
+              <div className="relative min-h-[22rem]">
+                <p className="mb-2 text-center text-sm text-slate-500">{t('Mời một bạn chọn hộp quà, hoặc bấm Quay để máy chọn.')}</p>
+                <GiftBoxes {...gp} order={giftOrder} opened={new Set(called)} target={game.target} runKey={game.runKey} auto={game.auto} disabled={spinning} onChoose={chooseBox} />
+                {card}
+              </div>
+            ) : mode === 'one' && (s.style === 'race' || s.style === 'balloon') ? (
+              <div className="relative min-h-[22rem]">
+                {s.style === 'race' ? (
+                  <Race {...gp} ids={game.ids.length ? game.ids : pool.slice(0, RACE_MAX)} target={game.target} runKey={game.ids.length ? game.runKey : 0} />
+                ) : (
+                  <Balloons {...gp} ids={game.ids.length ? game.ids : pool.slice(0, BALLOON_MAX)} target={game.target} runKey={game.ids.length ? game.runKey : 0} />
                 )}
+                {card}
               </div>
             ) : (
               <div className="flex min-h-64 flex-col items-center justify-center gap-4">
                 {spinning ? (
                   <div className="flex flex-wrap justify-center gap-4">
                     {flash.map((f, i) => (
-                      <div key={i} className="min-w-64 rounded-2xl bg-slate-100 px-8 py-6 text-center text-4xl font-bold text-slate-500 md:text-5xl">
+                      <div key={i} className="flex min-w-64 flex-col items-center gap-2 rounded-2xl bg-slate-100 px-8 py-6 text-center text-4xl font-bold text-slate-500 md:text-5xl">
+                        <Avatar v={avatars.get(f) ?? ''} size={72} />
                         {name(f)}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <Result picked={picked} name={name} orderOf={orderOf} total={present} />
+                  <Result picked={picked} name={name} avatar={(x) => avatars.get(x) ?? ''} orderOf={orderOf} total={present} />
                 )}
               </div>
             )}
@@ -382,6 +428,7 @@ function Board({ cls }: { cls: ClassFull }) {
               const ord = orderOf(st.id);
               return (
                 <li key={st.id} className={cx('flex items-center gap-2 py-1.5', isAbsent && 'text-slate-400 line-through')}>
+                  <Avatar v={avatars.get(st.id) ?? ''} size={24} className={isAbsent ? 'opacity-40' : ''} />
                   <span className="flex-1 truncate">{st.fullName}</span>
                   {ord > 0 && <Badge color="emerald">{t('Đã gọi #{n}', { n: ord })}</Badge>}
                   <label className="flex shrink-0 items-center gap-1 text-xs no-underline">
@@ -401,12 +448,16 @@ function Board({ cls }: { cls: ClassFull }) {
 /** Nút chọn dạng viên (dễ bấm khi chiếu lên bảng). */
 function Seg<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: string }[] }) {
   return (
-    <div className="inline-flex rounded-lg bg-slate-100 p-1">
+    <div className="inline-flex flex-wrap rounded-lg bg-slate-100 p-1">
       {items.map((it) => (
         <button
           key={it.id}
           type="button"
-          onClick={() => onChange(it.id)}
+          onClick={(e) => {
+            onChange(it.id);
+            // nhả tiêu điểm để phím cách vẫn dùng để quay
+            e.currentTarget.blur();
+          }}
           className={cx('whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold', value === it.id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900')}
         >
           {it.label}
@@ -431,12 +482,13 @@ function Header({ cls, actions }: { cls: ClassFull; actions?: ReactNode }) {
   );
 }
 
-function Result({ picked, name, orderOf, total }: { picked: string[]; name: (id: string) => string; orderOf: (id: string) => number; total: number }) {
+function Result({ picked, name, avatar, orderOf, total }: { picked: string[]; name: (id: string) => string; avatar: (id: string) => string; orderOf: (id: string) => number; total: number }) {
   if (!picked.length) return <div className="text-center text-lg text-slate-400">{t('Bấm Quay để gọi một bạn')}</div>;
   return (
     <div className="flex flex-wrap justify-center gap-4">
       {picked.map((p) => (
         <div key={p} className="min-w-56 rounded-2xl border-4 border-brand-500 bg-brand-50/95 px-8 py-6 text-center shadow-2xl">
+          <Avatar v={avatar(p)} size={96} className="mx-auto mb-2" ring />
           <div className="text-4xl font-extrabold text-brand-800 md:text-6xl">{name(p)}</div>
           <div className="mt-2 text-sm text-slate-500">{t('Lượt {n}/{total}', { n: orderOf(p), total })}</div>
         </div>
@@ -445,15 +497,22 @@ function Result({ picked, name, orderOf, total }: { picked: string[]; name: (id:
   );
 }
 
-function Wheel({ ids, labels, angle, spinning }: { ids: string[]; labels: Map<string, string>; angle: number; spinning: boolean }) {
+function Wheel({ ids, labels, avatars, angle, spinning }: { ids: string[]; labels: Map<string, string>; avatars: Map<string, string>; angle: number; spinning: boolean }) {
   const n = ids.length;
   if (!n) return <div className="flex h-72 w-72 items-center justify-center rounded-full bg-slate-100 text-center text-sm text-slate-500">{t('Cả lớp đã được gọi')}</div>;
   const seg = 360 / n;
   const font = Math.max(4.2, Math.min(9, 160 / n));
+  // Ảnh đại diện sát vành, tên vào trong; vòng quá đông thì chỉ để tên
+  const av = n <= 30 ? Math.min(13, Math.max(7, seg * 0.9)) : 0;
   const pt = (deg: number, r: number) => [r * Math.sin((deg * Math.PI) / 180), -r * Math.cos((deg * Math.PI) / 180)] as const;
   return (
     <div className="mx-auto w-full max-w-[min(60vh,26rem)]">
       <svg viewBox="-102 -108 204 210" className="w-full">
+        <defs>
+          <clipPath id="wheel-av">
+            <circle r={av / 2 || 6} />
+          </clipPath>
+        </defs>
         <g style={{ transform: `rotate(${angle}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.15, 0.6, 0.1, 1)` : 'none', transformOrigin: '0 0' }}>
           {ids.map((sid, i) => {
             const a0 = i * seg;
@@ -465,7 +524,18 @@ function Wheel({ ids, labels, angle, spinning }: { ids: string[]; labels: Map<st
             return (
               <g key={sid}>
                 {n === 1 ? <circle r={100} fill={COLORS[0]} /> : <path d={`M0 0 L${x0} ${y0} A100 100 0 ${seg > 180 ? 1 : 0} 1 ${x1} ${y1} Z`} fill={COLORS[i % COLORS.length]} stroke="#fff" strokeWidth={0.6} />}
-                <text transform={`rotate(${mid - 90}) translate(92 0)`} textAnchor="end" dominantBaseline="middle" fontSize={font} fontWeight={700} fill="#fff" style={{ fontFamily: 'Arial, sans-serif' }}>
+                {av > 0 && (
+                  <g transform={`rotate(${mid - 90}) translate(${94 - av / 2} 0) rotate(90)`}>
+                    {(avatars.get(sid) ?? '').startsWith('data:') ? (
+                      <image href={avatars.get(sid)} x={-av / 2} y={-av / 2} width={av} height={av} clipPath="url(#wheel-av)" preserveAspectRatio="xMidYMid slice" />
+                    ) : (
+                      <text textAnchor="middle" dominantBaseline="central" fontSize={av * 0.8}>
+                        {avatars.get(sid)}
+                      </text>
+                    )}
+                  </g>
+                )}
+                <text transform={`rotate(${mid - 90}) translate(${av ? 92 - av - 1 : 92} 0)`} textAnchor="end" dominantBaseline="middle" fontSize={font} fontWeight={700} fill="#fff" style={{ fontFamily: 'Arial, sans-serif' }}>
                   {label}
                 </text>
               </g>

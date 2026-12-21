@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dices, Pencil, Trash2, Upload } from 'lucide-react';
-import type { ClassDto, StudentDto } from '@teacher/shared';
+import { classAvatars, type ClassDto, type StudentDto } from '@teacher/shared';
+import { Avatar, AvatarPicker } from '../components/Avatar.tsx';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast } from '../lib/store.ts';
@@ -25,6 +26,7 @@ export default function ClassDetail() {
   const [edit, setEdit] = useState(false);
   const [student, setStudent] = useState<StudentDto | 'new' | null>(null);
   const [imp, setImp] = useState(false);
+  const avatars = useMemo(() => classAvatars(c.data?.students ?? []), [c.data?.students]);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['class', id] }), qc.invalidateQueries({ queryKey: ['classes'] })]);
   if (!c.data) return <Loading />;
   const cls = c.data;
@@ -87,7 +89,12 @@ export default function ClassDetail() {
               {cls.students.map((s) => (
                 <tr key={s.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setStudent(s)}>
                   <td className="py-2 text-slate-500">{s.code}</td>
-                  <td className="font-medium">{s.fullName}</td>
+                  <td className="font-medium">
+                    <span className="flex items-center gap-2">
+                      <Avatar v={avatars.get(s.id) ?? ''} size={26} />
+                      {s.fullName}
+                    </span>
+                  </td>
                   <td>{t(GENDER[s.gender] ?? '')}</td>
                   <td>{s.birthDate ? s.birthDate.split('-').reverse().join('/') : ''}</td>
                   <td className="hidden md:table-cell">{s.parentName}</td>
@@ -100,13 +107,13 @@ export default function ClassDetail() {
       </Card>
       <p className="mt-3 text-xs text-slate-500">{t('Thông tin học sinh là dữ liệu cá nhân: chỉ nhập những gì cần cho việc dạy học. HOLO Teacher không gửi danh sách học sinh cho AI.')}</p>
       {edit && <ClassDialog cls={cls} onClose={() => setEdit(false)} />}
-      {student && <StudentDialog classId={cls.id} s={student === 'new' ? null : student} onClose={() => setStudent(null)} onDone={() => void refresh()} />}
+      {student && <StudentDialog classId={cls.id} s={student === 'new' ? null : student} auto={student === 'new' ? '🐣' : (avatars.get(student.id) ?? '')} onClose={() => setStudent(null)} onDone={() => void refresh()} />}
       {imp && <ImportStudents classId={cls.id} onClose={() => setImp(false)} onDone={() => void refresh()} />}
     </div>
   );
 }
 
-function StudentDialog({ classId, s, onClose, onDone }: { classId: string; s: StudentDto | null; onClose: () => void; onDone: () => void }) {
+function StudentDialog({ classId, s, auto, onClose, onDone }: { classId: string; s: StudentDto | null; auto: string; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({
     fullName: s?.fullName ?? '',
     gender: s?.gender ?? '',
@@ -114,6 +121,7 @@ function StudentDialog({ classId, s, onClose, onDone }: { classId: string; s: St
     parentName: s?.parentName ?? '',
     parentPhone: s?.parentPhone ?? '',
     note: s?.note ?? '',
+    avatar: s?.avatar ?? '',
   });
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -175,6 +183,9 @@ function StudentDialog({ classId, s, onClose, onDone }: { classId: string; s: St
         </Field>
         <Field label={t('Ghi chú')} className="sm:col-span-2">
           <Input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+        </Field>
+        <Field label={t('Ảnh đại diện (dùng trong trò chơi gọi lên bảng)')} className="sm:col-span-2">
+          <AvatarPicker value={f.avatar} auto={auto} onChange={(v) => setF({ ...f, avatar: v })} />
         </Field>
       </div>
     </Modal>

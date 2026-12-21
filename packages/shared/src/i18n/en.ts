@@ -866,4 +866,16 @@ export const EN: Record<string, string> = {
   'Nhóm {n}': 'Group {n}',
   'Hiện đáp án': 'Show answer',
   'Câu khác': 'Another question',
+
+  // Trò chơi gọi lên bảng
+  'Không đọc được ảnh này. Chọn ảnh JPG hoặc PNG khác.': 'Cannot read this image. Choose another JPG or PNG.',
+  'Tải ảnh lên': 'Upload photo',
+  'Dùng con vật tự động': 'Use automatic animal',
+  'Ảnh được thu nhỏ còn 160×160 và chỉ lưu trong HOLO Teacher, không gửi cho AI. Chỉ dùng ảnh khi phụ huynh, nhà trường đồng ý.': 'Photos are shrunk to 160×160 and stored only in HOLO Teacher, never sent to AI. Use photos only with parent and school consent.',
+  'Bấm để ẩn': 'Click to hide',
+  'Hộp quà bí mật': 'Mystery boxes',
+  'Đua thú': 'Animal race',
+  'Bóng bay': 'Balloons',
+  'Mời một bạn chọn hộp quà, hoặc bấm Quay để máy chọn.': 'Let a student pick a box, or press Spin to let the computer choose.',
+  'Ảnh đại diện (dùng trong trò chơi gọi lên bảng)': 'Avatar (used in call-to-board games)',
 };

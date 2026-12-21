@@ -284,4 +284,9 @@ CREATE INDEX idx_slide_decks_owner ON slide_decks(owner_id, updated_at);
 CREATE INDEX idx_slide_decks_lesson ON slide_decks(lesson_id);
 `,
   },
+  {
+    // Ảnh đại diện học sinh cho trò chơi gọi lên bảng (BR-58): '' = tự động, con vật emoji, hoặc ảnh nhỏ (data URL).
+    name: '0004_student_avatar',
+    sql: `ALTER TABLE students ADD COLUMN avatar TEXT NOT NULL DEFAULT '';`,
+  },
 ];

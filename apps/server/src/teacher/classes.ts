@@ -30,6 +30,7 @@ const studentDto = (r: Row): StudentDto => ({
   parentName: r.parent_name,
   parentPhone: r.parent_phone,
   note: r.note,
+  avatar: r.avatar ?? '',
 });
 
 const SELECT = `SELECT c.*, u.full_name AS owner_name, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count FROM classes c JOIN users u ON u.id = c.owner_id`;
@@ -102,7 +103,7 @@ function insertStudent(ctx: AppContext, classId: string, i: z.infer<typeof Stude
   const { ord, code } = nextCode(ctx, classId);
   const id = uuidv7(now);
   ctx.db.run(
-    'INSERT INTO students(id, class_id, ord, code, full_name, gender, birth_date, parent_name, parent_phone, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    'INSERT INTO students(id, class_id, ord, code, full_name, gender, birth_date, parent_name, parent_phone, note, avatar, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
     id,
     classId,
     ord,
@@ -113,6 +114,7 @@ function insertStudent(ctx: AppContext, classId: string, i: z.infer<typeof Stude
     i.parentName,
     i.parentPhone,
     i.note,
+    i.avatar ?? '',
     now,
     now,
   );
@@ -126,13 +128,14 @@ export function saveStudent(ctx: AppContext, actor: Actor, classId: string, id: 
     if (id) {
       if (
         !ctx.db.run(
-          'UPDATE students SET full_name = ?, gender = ?, birth_date = ?, parent_name = ?, parent_phone = ?, note = ?, updated_at = ? WHERE id = ? AND class_id = ?',
+          'UPDATE students SET full_name = ?, gender = ?, birth_date = ?, parent_name = ?, parent_phone = ?, note = ?, avatar = COALESCE(?, avatar), updated_at = ? WHERE id = ? AND class_id = ?',
           i.fullName,
           i.gender,
           i.birthDate,
           i.parentName,
           i.parentPhone,
           i.note,
+          i.avatar ?? null,
           now,
           id,
           classId,

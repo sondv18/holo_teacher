@@ -3,6 +3,7 @@
 // Mọi quy tắc có mã BR-xx: docs/02-dac-ta.md.
 import { z } from 'zod';
 import type { SlideDeckListItemDto } from './slides.ts';
+import { AVATAR_PHOTO_MAX, isAvatar } from './picker.ts';
 
 const str = (max: number) => z.string().trim().max(max);
 const optStr = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
@@ -584,6 +585,8 @@ export const StudentInput = z.object({
   parentName: str(120).default(''),
   parentPhone: str(30).default(''),
   note: str(1000).default(''),
+  /** BR-58: bỏ trống khi sửa = giữ ảnh cũ; '' = tự động; con vật; hoặc ảnh đã thu nhỏ. */
+  avatar: z.string().max(AVATAR_PHOTO_MAX).refine(isAvatar, 'Ảnh đại diện không hợp lệ').optional(),
 });
 export interface ClassDto {
   id: string;
@@ -606,6 +609,7 @@ export interface StudentDto {
   parentName: string;
   parentPhone: string;
   note: string;
+  avatar: string;
 }
 
 // ---------- từ một bài học (liên thông)

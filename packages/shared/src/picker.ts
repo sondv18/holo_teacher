@@ -67,3 +67,66 @@ export function wheelTarget(current: number, index: number, n: number, turns = 6
   if (target - current < turns * 360) target += 360;
   return target;
 }
+
+// ---------- ảnh đại diện học sinh (BR-58)
+/** Con vật dùng làm ảnh đại diện: một ký tự emoji, không cần ký tự biến thể, có từ Emoji 12 trở về trước để Windows 10 hiện được. */
+export const AVATAR_EMOJIS = [
+  '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔',
+  '🐧', '🐦', '🐤', '🦆', '🦉', '🦄', '🐴', '🐝', '🐞', '🦋', '🐢', '🦖', '🦕', '🐙', '🦀', '🐠',
+  '🐬', '🐳', '🦈', '🐊', '🦒', '🦘', '🦔', '🦥', '🦦', '🦩', '🦚', '🐘', '🦛', '🐌', '🦓', '🐑',
+] as const;
+/** Ảnh tải lên: JPEG/PNG/WebP đã thu nhỏ trên trình duyệt, tối đa ~45 KB. */
+export const AVATAR_PHOTO_MAX = 60_000;
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+export const isAvatarPhoto = (v: string) => v.length <= AVATAR_PHOTO_MAX && PHOTO_RE.test(v);
+/** '' = tự động; một con vật trong danh sách; hoặc ảnh. */
+export const isAvatar = (v: string) => v === '' || (AVATAR_EMOJIS as readonly string[]).includes(v) || isAvatarPhoto(v);
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+/**
+ * Ảnh đại diện hiển thị cho cả lớp: bạn đã chọn giữ nguyên; bạn "tự động" được gán một con vật theo mã,
+ * tránh trùng con vật của bạn khác trong lớp (hết con vật thì mới trùng). Cùng danh sách → cùng kết quả.
+ */
+export function classAvatars(students: readonly { id: string; avatar?: string }[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const used = new Set<string>();
+  for (const s of students) {
+    if (!s.avatar) continue;
+    out.set(s.id, s.avatar);
+    used.add(s.avatar);
+  }
+  const n = AVATAR_EMOJIS.length;
+  for (const s of students) {
+    if (s.avatar) continue;
+    const start = hash(s.id) % n;
+    let pick: string = AVATAR_EMOJIS[start]!;
+    for (let k = 0; k < n; k++) {
+      const e = AVATAR_EMOJIS[(start + k) % n]!;
+      if (!used.has(e)) {
+        pick = e;
+        break;
+      }
+    }
+    used.add(pick);
+    out.set(s.id, pick);
+  }
+  return out;
+}
+/** Màu nền dịu cho ô ảnh đại diện con vật. */
+export function avatarColor(v: string): string {
+  const C = ['#dbeafe', '#fef3c7', '#dcfce7', '#fce7f3', '#ede9fe', '#cffafe', '#ffedd5', '#ecfccb'];
+  return C[hash(v) % C.length]!;
+}
+
+/**
+ * Các bạn cùng xuất hiện trong trò chơi (đua thú, bóng bay): bạn được chọn + tối đa max-1 bạn khác,
+ * ưu tiên bạn chưa được gọi; thứ tự trộn để không lộ ai được chọn.
+ */
+export function withDecoys(target: string, pool: readonly string[], present: readonly string[], max: number, rand: Rand = Math.random): string[] {
+  const others = [...shuffle(pool.filter((x) => x !== target), rand), ...shuffle(present.filter((x) => x !== target && !pool.includes(x)), rand)];
+  return shuffle([target, ...others.slice(0, Math.max(0, max - 1))], rand);
+}

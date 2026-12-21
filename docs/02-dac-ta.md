@@ -37,9 +37,9 @@ Trình khởi chạy Windows (C#)  ── chạy node.exe kèm sẵn
 | `worksheets` | Phiếu bài tập (JSON các phần) |
 | `slide_decks` | Bộ slide bài giảng (JSON các slide, mẫu giao diện, giáo án gắn kèm) |
 | `library_files` | File trong kho (nội dung BLOB, sha256, chữ trích để tìm) |
-| `classes`, `students` | Lớp theo năm học, học sinh |
+| `classes`, `students` | Lớp theo năm học, học sinh (`students.avatar`: '' = tự động, con vật emoji, hoặc ảnh nhỏ dạng data URL) |
 
-Migration chỉ thêm mới (`0001_init`, `0002_teacher`, `0003_slides`), không sửa migration đã phát hành.
+Migration chỉ thêm mới (`0001_init`, `0002_teacher`, `0003_slides`, `0004_student_avatar`), không sửa migration đã phát hành.
 
 ## 3. Phân quyền
 
@@ -121,6 +121,8 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 - **BR-55** Gọi theo cặp: ưu tiên hai bạn chưa gọi; vòng chỉ còn một bạn thì ghép với một bạn có mặt khác.
 - **BR-56** Chia nhóm ngẫu nhiên các bạn có mặt, khoảng N bạn mỗi nhóm; các nhóm chênh nhau không quá một bạn.
 - **BR-57** Gọi lên bảng chạy hoàn toàn trên trình duyệt, không dùng AI, không gửi danh sách lớp đi đâu; lượt đã gọi và bạn vắng lưu trên máy đang dùng (chỉ mã học sinh). Tùy chọn kèm một câu hỏi ngẫu nhiên của bài trong ngân hàng (không lặp tới khi hết câu), bấm để hiện đáp án.
+- **BR-58** Ảnh đại diện học sinh: mặc định mỗi bạn một con vật emoji tự động, không trùng trong lớp (hết con vật mới trùng); giáo viên chọn con vật khác hoặc tải ảnh lên (JPEG/PNG/WebP, cắt vuông và thu nhỏ 160×160 trên trình duyệt, tối đa 60 KB, chỉ nhận ảnh dạng data URL — không nhận đường dẫn ngoài hay SVG). Sửa học sinh không gửi ảnh thì giữ ảnh cũ. Ảnh chỉ lưu trong HOLO Teacher, không gửi cho AI.
+- **BR-59** Các trò gọi lên bảng: vòng quay, chạy tên, hộp quà bí mật (mỗi bạn có mặt một hộp đánh số, thứ tự trộn; học sinh tự chọn hộp hoặc máy chọn; hộp đã mở hiện bạn đã gọi), đua thú (bạn được gọi về đích trước, tối đa 12 làn), bóng bay (bóng nổ dần, còn lại bạn được gọi, tối đa 15 bóng). Bạn được gọi luôn chọn trước theo BR-54; trò chơi chỉ là hiệu ứng. Đua thú, bóng bay lấy thêm bạn khác cho đủ làn/bóng, ưu tiên bạn chưa được gọi.
 
 ### AI
 
@@ -144,7 +146,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 | `/slides`, `/slides/:id`, `/slides/new?planId=&lessonId=&theme=&ai=1` | Slide bài giảng: slide mẫu, soạn slide, trình chiếu, tải PowerPoint |
 | `/library` | Kho học liệu |
 | `/classes`, `/classes/:id` | Lớp học, học sinh |
-| `/classes/:id/call` | Gọi lên bảng: vòng quay / chạy tên, gọi theo cặp, chia nhóm, kèm câu hỏi của bài |
+| `/classes/:id/call` | Gọi lên bảng: vòng quay, chạy tên, hộp quà bí mật, đua thú, bóng bay; gọi theo cặp, chia nhóm, kèm câu hỏi của bài; ảnh đại diện học sinh |
 | `/catalog?unit=` | Chương trình |
 | `/settings` | Chế độ AI, nhà cung cấp, người dùng, chi phí AI, giao diện, tài khoản, điều khoản |
 | `/print/plan/:id`, `/print/exam/:id?code=` hoặc `?answers=1`, `/print/worksheet/:id?answers=1` | Trang in A4 |
