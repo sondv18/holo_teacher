@@ -7,7 +7,8 @@
 - Route hệ thống (auth, người dùng, nhà cung cấp AI) ở `apps/server/src/http/routes.ts`; route nghiệp vụ giáo viên ở `apps/server/src/http/teacher-routes.ts`, logic ở `apps/server/src/teacher/`.
 - Quyền: học liệu thuộc người tạo, kiểm bằng `requireOwned`/`ownerSql` trong `app/access.ts`; không phải chủ → 404. Chương trình dùng chung, chỉ quản trị xóa.
 - Thuật toán sinh đề, đảo câu/đáp án, đọc câu hỏi nằm ở `packages/shared/src/exam.ts`, `qimport.ts` (hàm thuần, có test).
-- Key AI mã hóa (`core/crypto.ts`), không bao giờ trả về client. AI gọi bằng fetch thẳng (`ai/clients.ts`), không dùng SDK. Chế độ AI (off/online/offline) kiểm ở `teacher/ai.ts`. Không gửi dữ liệu học sinh cho AI.
+- Key AI mã hóa (`core/crypto.ts`), không bao giờ trả về client. AI gọi bằng fetch thẳng (`ai/clients.ts`), không dùng SDK. Chế độ AI (off/subscription/online/offline) kiểm ở `teacher/ai.ts`. Không gửi dữ liệu học sinh cho AI.
+- Chế độ thuê bao chạy Claude/Codex CLI đã cài (`ai/cli/`): env chỉ allowlist, không bao giờ đặt API key, không đọc token của CLI, không fallback API; chỉ sinh chữ (Claude `--tools ""`, Codex sandbox read-only). Test dùng CLI giả lập `tests/fixtures/fake-cli.mjs` qua `TC_CLAUDE_BIN`/`TC_CODEX_BIN`.
 - Mã quy tắc nghiệp vụ BR-xx ở `docs/02-dac-ta.md`, ghi trong chú thích và tên test.
 - Migration chỉ thêm mới trong `db/migrations.ts`, không sửa migration đã phát hành.
 - Máy chủ đọc `index.html` một lần lúc khởi động: build lại web thì phải khởi động lại máy chủ.

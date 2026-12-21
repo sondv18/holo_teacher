@@ -256,6 +256,19 @@ describe('AI thuê bao: phân loại lỗi, đăng nhập, giới hạn', () => 
     expect((await gv.req('GET', '/ai/cli')).statusCode).toBe(403);
     expect((await gv.req('POST', '/ai/cli/claude/login', {})).statusCode).toBe(403);
     expect((await owner.req('PUT', '/ai/cli', { engine: 'claude', models: { claude: 'x; rm -rf', codex: '' } })).statusCode).toBe(422);
+    // Máy khác trong mạng LAN không dùng chung thuê bao của máy này
+    seedCatalog(t.ctx);
+    await owner.ok('PUT', '/ai/mode', { mode: 'subscription' });
+    const lessonId = (await owner.ok('GET', '/catalog')).lessons[0].id;
+    const lan = await t.app.inject({
+      method: 'POST',
+      url: '/api/v1/ai/run',
+      remoteAddress: '192.168.1.20',
+      headers: { host: '127.0.0.1', cookie: owner.cookie, 'x-csrf-token': owner.csrf },
+      payload: { task: 'questions', lessonId },
+    });
+    expect(lan.statusCode).toBe(409);
+    expect(lan.json().code).toBe('AI_CLI_LOCAL_ONLY');
 
     const db = new Db(':memory:');
     db.migrate();

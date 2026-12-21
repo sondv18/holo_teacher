@@ -4,11 +4,12 @@ Trợ lý AI cho giáo viên phổ thông: soạn giáo án theo mẫu 4 hoạt 
 
 Giấy phép: GPL-3.0-or-later. Thuộc bộ phần mềm mã nguồn mở HOLO.
 
-## Ba chế độ dùng AI
+## Bốn chế độ dùng AI
 
 | Chế độ | Dùng khi | Ghi chú |
 |---|---|---|
 | **Không dùng AI** (mặc định) | Trường không cho gửi dữ liệu ra ngoài, máy không có mạng | Soạn từ mẫu trống, nhập câu hỏi từ Excel/Word, tạo đề từ ngân hàng. Mọi chức năng chính vẫn chạy. |
+| **AI thuê bao** (Claude, Codex) | Đã có thuê bao Claude Pro/Max hoặc ChatGPT, dùng bản cài trên máy | HOLO Teacher gọi Claude hoặc Codex cài trên máy, đăng nhập bằng thuê bao của bạn: không API key, không tính phí theo lượt, không lưu token. Nút cài và đăng nhập ở Cài đặt → AI. Chỉ trả lời bằng chữ (không công cụ, không sửa file). Chỉ dùng trên chính máy cài, không dùng ở chế độ server. |
 | **AI online** | Có Internet và API key (ChatGPT, Gemini, Claude, DeepSeek, Grok…) | Key mã hóa trên máy chủ, giáo viên dùng mà không thấy key. Thông tin bài học được gửi tới nhà cung cấp AI. |
 | **AI offline** | Muốn AI nhưng không gửi dữ liệu ra ngoài | Cài [Ollama](https://ollama.com) trên máy, ví dụ `ollama pull qwen2.5:7b`. Chất lượng phụ thuộc mô hình và cấu hình máy. |
 
@@ -46,7 +47,7 @@ Chạy bản đã build:
 TC_WEB_DIR=apps/web/dist node apps/server/dist/main.cjs
 ```
 
-Mở trình duyệt tại địa chỉ máy chủ in ra, tạo tài khoản chủ. Muốn dùng AI: **Cài đặt → AI & API key**, chọn chế độ, nhập key hoặc bật Ollama.
+Mở trình duyệt tại địa chỉ máy chủ in ra, tạo tài khoản chủ. Muốn dùng AI: **Cài đặt → AI & API key**, chọn chế độ, rồi đăng nhập Claude/Codex bằng thuê bao, nhập key hoặc bật Ollama.
 
 Dữ liệu mẫu để thử (tài khoản giáo viên, giáo án, câu hỏi, đề, phiếu, lớp; mật khẩu ghi vào `.devdata/tai-khoan-mau.txt`):
 
@@ -78,6 +79,7 @@ Docker + Caddy (HTTPS tự động), sao lưu hằng ngày. Chi tiết: [docs/04
 | `TC_HOST`, `TC_ALLOW_LAN` | Địa chỉ lắng nghe (server); cho máy khác trong LAN truy cập (desktop) | 127.0.0.1 ở desktop, 0.0.0.0 ở server |
 | `TC_SECURE_COOKIE`, `TC_TRUST_PROXY` | Cookie chỉ qua HTTPS; IP proxy tin cậy (sau Caddy/Nginx) | 1; loopback,uniquelocal |
 | `TC_ALLOW_PRIVATE_AI` | Cho phép địa chỉ AI nội bộ (Ollama) ở chế độ server; cần cho chế độ AI offline trên VPS | 0 |
+| `TC_CLAUDE_BIN`, `TC_CODEX_BIN` | Đường dẫn tới `claude.exe` / `codex.exe` nếu cài ở chỗ lạ (mặc định tự dò `%USERPROFILE%\.local\bin`, thư mục cài của Codex, npm, PATH) | — |
 | `TC_BACKUP_DIR`, `TC_BACKUP_KEEP` | Thư mục sao lưu hằng ngày; số bản giữ lại | `<dữ liệu>/backups`; 14 |
 
 ## Cấu trúc

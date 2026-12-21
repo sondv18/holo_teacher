@@ -151,10 +151,13 @@ interface AiRunner {
   chat(r: Omit<ChatRequest, 'model'> & { onAlive?: () => void }): Promise<ChatResult>;
 }
 
-function resolveRunner(ctx: AppContext, i: AiIn): AiRunner {
+function resolveRunner(ctx: AppContext, i: AiIn, ip: string): AiRunner {
   if (getAiMode(ctx) === 'subscription') {
     // Thuê bao: không nhận nhà cung cấp/model từ trình duyệt, dùng CLI và model quản trị đã chọn
     requireDesktop(ctx);
+    // Thuê bao là của người dùng máy này: máy khác trong mạng LAN không dùng chung được
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip))
+      throw new AppError(409, 'AI_CLI_LOCAL_ONLY', 'AI thuê bao (Claude, Codex) chỉ dùng trên chính máy cài HOLO Teacher. Máy khác trong mạng LAN hãy nhờ quản trị dùng AI online bằng API key.');
     const s = getCliSettings(ctx);
     const model = s.models[s.engine];
     return {
@@ -192,7 +195,7 @@ export function previewPrompt(ctx: AppContext, actor: Actor, body: unknown): { s
 export async function runTeacherAi(ctx: AppContext, actor: Actor, req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const i = TeacherAiInput.parse(req.body);
   const p = buildPrompt(ctx, actor, i);
-  const run = resolveRunner(ctx, i);
+  const run = resolveRunner(ctx, i, req.ip);
   const model = run.model;
 
   const ac = new AbortController();

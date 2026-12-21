@@ -110,7 +110,7 @@ Mã BR được ghi trong mã nguồn và tên test (`tests/teacher.test.ts`).
 
 ### AI
 
-- **BR-60** Chế độ AI của hệ thống: *không AI* → mọi lệnh AI bị từ chối (409 `AI_OFF`), không gọi mạng; *offline* → chỉ dùng AI địa chỉ nội bộ (Ollama); *online* → chỉ dùng AI qua Internet có key. Chỉ quản trị đổi chế độ.
+- **BR-60** Chế độ AI của hệ thống: *không AI* → mọi lệnh AI bị từ chối (409 `AI_OFF`), không gọi mạng; *offline* → chỉ dùng AI địa chỉ nội bộ (Ollama); *online* → chỉ dùng AI qua Internet có key; *thuê bao* → chỉ dùng Claude/Codex CLI cài trên máy, đăng nhập bằng thuê bao người dùng (không API key, không fallback API; không xác nhận được là thuê bao thì dừng), chỉ ở bản chạy trên máy và chỉ nhận yêu cầu từ chính máy đó. Chỉ quản trị đổi chế độ.
 - **BR-61** Lời nhắc gửi AI chỉ gồm: tên bài, môn, lớp, yêu cầu cần đạt, nội dung trọng tâm, tài liệu giáo viên chọn trong kho (chữ trích, cắt giới hạn), yêu cầu thêm giáo viên gõ. Không bao giờ gồm dữ liệu học sinh. Giáo viên xem được toàn bộ lời nhắc trước khi gửi.
 - **BR-62** Kết quả AI là JSON, được chuẩn hóa (BR-12, BR-22) rồi hiện thành bản nháp có nhãn "Bản nháp do AI tạo"; chỉ lưu khi giáo viên bấm Lưu.
 - **BR-63** Mỗi lượt AI ghi nhận token, chi phí ước tính, việc (giáo án/câu hỏi/phiếu), người, model.

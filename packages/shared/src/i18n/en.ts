@@ -728,4 +728,7 @@ export const EN: Record<string, string> = {
   'Đã bắt đầu cài đặt, vui lòng đợi 1–2 phút.': 'Installation started, please wait 1–2 minutes.',
   'Chỉ làm được trên chính máy chạy HOLO Teacher': 'This can only be done on the computer running HOLO Teacher',
   'Tên model không hợp lệ': 'Invalid model name',
+
+  // AI thuê bao: chỉ trên chính máy
+  'AI thuê bao (Claude, Codex) chỉ dùng trên chính máy cài HOLO Teacher. Máy khác trong mạng LAN hãy nhờ quản trị dùng AI online bằng API key.': 'Subscription AI (Claude, Codex) only works on the computer where HOLO Teacher is installed. For other computers on the LAN, ask the administrator to use online AI with an API key.',
 };
