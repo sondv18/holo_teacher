@@ -17,6 +17,7 @@ import { registerTeacherRoutes } from './teacher-routes.ts';
 import { SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
 import * as ordersExcel from '../app/ordersExcel.ts';
+import { checkForUpdate } from '../app/updateCheck.ts';
 
 const actorOf = (req: FastifyRequest): Actor => {
   if (!req.actor) throw unauthorized();
@@ -82,6 +83,11 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   });
   // Mở trang hiện tại trong trình duyệt mặc định (Chrome, Edge…) của máy đang chạy máy chủ.
   // Chỉ bản chạy trên máy, và chỉ khi yêu cầu đến từ chính máy đó (không cho máy khác trong LAN mở trình duyệt ở đây).
+  // Có bản phát hành mới hơn không (chỉ báo, không tự tải).
+  app.get(`${P}/system/update-check`, async (req) => {
+    actorOf(req);
+    return checkForUpdate(ctx);
+  });
   app.post(`${P}/system/open-browser`, async (req) => {
     if (ctx.isServer) throw forbidden('Chức năng này chỉ dùng khi chạy trên một máy');
     if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip)) throw forbidden('Chỉ mở được trình duyệt trên chính máy chạy HOLO Teacher');

@@ -890,4 +890,7 @@ export const EN: Record<string, string> = {
   'Đã tắt xuất Excel tài liệu soạn hằng ngày': 'Daily materials Excel turned off',
   'Tải về': 'Download',
   'Tên file không hợp lệ': 'Invalid file name',
+  'Có phiên bản mới {v}.': 'Version {v} is available.',
+  'Xem và tải về': 'View and download',
+  'Ẩn thông báo phiên bản này': 'Hide this version notice',
 };
