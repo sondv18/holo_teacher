@@ -16,6 +16,7 @@ import { requireAdmin } from '../app/access.ts';
 import { registerTeacherRoutes } from './teacher-routes.ts';
 import { SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup } from '../core/backup.ts';
+import * as ordersExcel from '../app/ordersExcel.ts';
 
 const actorOf = (req: FastifyRequest): Actor => {
   if (!req.actor) throw unauthorized();
@@ -56,6 +57,28 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
       });
     }, 100);
     return reply;
+  });
+
+  // ---------- Excel tài liệu soạn hằng ngày (giữ 5 bản cạnh bản sao lưu; quản trị)
+  app.get(`${P}/orders-excel`, async (req) => {
+    requireAdmin(actorOf(req));
+    return { enabled: ordersExcel.ordersExcelEnabled(ctx), keep: ordersExcel.ORDERS_EXCEL_KEEP, items: ordersExcel.listOrdersExcel(ctx) };
+  });
+  app.put(`${P}/orders-excel`, async (req) => {
+    const a = actorOf(req);
+    requireAdmin(a);
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    ordersExcel.setOrdersExcelEnabled(ctx, enabled);
+    ctx.audit(a, 'settings.orders_excel', null, null, { enabled });
+    return { enabled };
+  });
+  app.get(`${P}/orders-excel/:name/download`, async (req, reply) => {
+    requireAdmin(actorOf(req));
+    const { name } = z.object({ name: z.string().max(64) }).parse(req.params);
+    return reply
+      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`)
+      .send(ordersExcel.readOrdersExcel(ctx, name));
   });
   // Mở trang hiện tại trong trình duyệt mặc định (Chrome, Edge…) của máy đang chạy máy chủ.
   // Chỉ bản chạy trên máy, và chỉ khi yêu cầu đến từ chính máy đó (không cho máy khác trong LAN mở trình duyệt ở đây).

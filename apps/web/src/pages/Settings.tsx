@@ -16,7 +16,7 @@ import {
   type UsageRowDto,
   type UserDto,
 } from '@teacher/shared';
-import { api, errMsg } from '../lib/api.ts';
+import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtAgo, fmtNum, fmtUsd, monthStartMs } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
@@ -27,7 +27,7 @@ import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, S
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 import { AiCliCard, useAiCli } from '../components/AiCliCard.tsx';
 
-type Tab = 'ai' | 'users' | 'usage' | 'appearance' | 'account' | 'about';
+type Tab = 'ai' | 'users' | 'backup' | 'usage' | 'appearance' | 'account' | 'about';
 
 export default function Settings() {
   const isAdmin = useApp((s) => s.isAdmin)();
@@ -38,6 +38,7 @@ export default function Settings() {
       ? [
           { id: 'ai' as Tab, label: t('AI & API key') },
           { id: 'users' as Tab, label: t('Người dùng') },
+          { id: 'backup' as Tab, label: t('Sao lưu') },
         ]
       : []),
     { id: 'usage', label: t('Chi phí AI') },
@@ -53,6 +54,7 @@ export default function Settings() {
       <Tabs tour="settings-tabs" value={tab} onChange={setTab} items={items} />
       {tab === 'ai' && <AiProviders />}
       {tab === 'users' && <Users />}
+      {tab === 'backup' && <OrdersExcel />}
       {tab === 'usage' && <Usage />}
       {tab === 'appearance' && (
         <div className="space-y-4">
@@ -67,6 +69,68 @@ export default function Settings() {
         </Card>
       )}
     </div>
+  );
+}
+
+// ---------- Sao lưu: Excel tài liệu soạn hằng ngày
+interface OrdersExcelList {
+  enabled: boolean;
+  keep: number;
+  items: { name: string; size: number; createdAt: number }[];
+}
+
+/** Excel tài liệu soạn hằng ngày: bật / tắt và tải các file đã lưu (5 ngày gần nhất). */
+function OrdersExcel() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['orders-excel'], queryFn: () => api.get<OrdersExcelList>('/orders-excel') });
+  const [busy, setBusy] = useState(false);
+  const toggle = async (enabled: boolean) => {
+    setBusy(true);
+    try {
+      await api.put('/orders-excel', { enabled });
+      await qc.invalidateQueries({ queryKey: ['orders-excel'] });
+      toast(enabled ? t('Đã bật xuất Excel tài liệu soạn hằng ngày') : t('Đã tắt xuất Excel tài liệu soạn hằng ngày'));
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const get = (name: string) => download(`/orders-excel/${encodeURIComponent(name)}/download`, name).catch((e) => toast(errMsg(e), 'error'));
+  const d = q.data;
+  return (
+    <Card title={t('Excel tài liệu soạn hằng ngày')}>
+      <div className="space-y-3 text-sm">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" className="mt-1" checked={!!d?.enabled} disabled={!d || busy} onChange={(e) => void toggle(e.target.checked)} />
+          <span>
+            <span className="block font-medium">{t('Xuất Excel danh sách tài liệu soạn mỗi ngày')}</span>
+            <span className="block text-slate-500">
+              {t('Sau mỗi ngày, tự lưu file Excel các giáo án, đề kiểm tra, phiếu học tập, bài giảng được soạn hoặc sửa trong ngày cạnh bản sao lưu. Giữ 5 bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.')}
+            </span>
+          </span>
+        </label>
+        {!d ? (
+          <Loading />
+        ) : d.items.length === 0 ? (
+          <div className="text-slate-500">{d.enabled ? t('Chưa có file nào. File đầu tiên được tạo sau khi hết ngày.') : t('Đang tắt')}</div>
+        ) : (
+          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+            {d.items.map((f) => (
+              <li key={f.name} className="flex items-center justify-between gap-2 px-3 py-2">
+                <span className="font-mono text-xs">{f.name}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-slate-500">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+                  <Button variant="outline" onClick={() => void get(f.name)}>
+                    {t('Tải về')}
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
   );
 }
 

@@ -878,4 +878,16 @@ export const EN: Record<string, string> = {
   'Bóng bay': 'Balloons',
   'Mời một bạn chọn hộp quà, hoặc bấm Quay để máy chọn.': 'Let a student pick a box, or press Spin to let the computer choose.',
   'Ảnh đại diện (dùng trong trò chơi gọi lên bảng)': 'Avatar (used in call-to-board games)',
+
+  // Cài đặt › Sao lưu: Excel tài liệu soạn hằng ngày
+  'Sao lưu': 'Backup',
+  'Excel tài liệu soạn hằng ngày': 'Daily teaching materials Excel',
+  'Xuất Excel danh sách tài liệu soạn mỗi ngày': 'Export the list of prepared materials to Excel every day',
+  'Sau mỗi ngày, tự lưu file Excel các giáo án, đề kiểm tra, phiếu học tập, bài giảng được soạn hoặc sửa trong ngày cạnh bản sao lưu. Giữ 5 bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.':
+    'After each day, an Excel file of the lesson plans, tests, worksheets and slide decks created or edited that day is saved next to the backups. The 5 most recent are kept. It opens in Excel or Google Sheets without this software.',
+  'Chưa có file nào. File đầu tiên được tạo sau khi hết ngày.': 'No files yet. The first file is created after the day ends.',
+  'Đã bật xuất Excel tài liệu soạn hằng ngày': 'Daily materials Excel turned on',
+  'Đã tắt xuất Excel tài liệu soạn hằng ngày': 'Daily materials Excel turned off',
+  'Tải về': 'Download',
+  'Tên file không hợp lệ': 'Invalid file name',
 };
