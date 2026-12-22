@@ -116,7 +116,7 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
   });
   it('giáo viên không thấy tour Cài đặt AI', () => {
     const m = ids(viewer('member'));
-    expect(m).toEqual(expect.arrayContaining(['welcome', 'catalog', 'library', 'plans', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes']));
+    expect(m).toEqual(expect.arrayContaining(['welcome', 'catalog', 'library', 'plans', 'slides', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes']));
     expect(m).not.toContain('ai-setup');
   });
   it('chủ hệ thống, quản trị thấy tất cả', () => {
@@ -158,7 +158,7 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
 describe('Hành trình liền mạch qua nhiều màn', () => {
   const ids = (v: Viewer) => journeySegments(FULL_JOURNEY, TOURS, v).map((t) => t.id);
   const t = (id: string) => TOURS.find((x) => x.id === id)!;
-  const ADMIN = ['welcome', 'ai-setup', 'catalog', 'library', 'plans', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes'];
+  const ADMIN = ['welcome', 'ai-setup', 'catalog', 'library', 'plans', 'slides', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes'];
 
   it('thứ tự nghiệp vụ giáo viên; màn không có quyền bị bỏ qua', () => {
     expect(ids(viewer('owner'))).toEqual(ADMIN);
@@ -181,7 +181,8 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     expect(segmentForRoute(segs, '/')).toBe(0);
     expect(segmentForRoute(segs, '/settings')).toBe(1);
     expect(segmentForRoute(segs, '/plans')).toBe(4);
-    expect(segmentForRoute(segs, '/exams/new')).toBe(6);
+    expect(segmentForRoute(segs, '/slides')).toBe(5);
+    expect(segmentForRoute(segs, '/exams/new')).toBe(7);
     expect(segmentForRoute(segs, '/guide')).toBe(-1);
     // Giáo án: danh sách (/plans) rồi trang soạn (/plans/new) trong cùng một màn
     const pl = t('plans');
@@ -195,9 +196,9 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
   it('tiếp tục từ chỗ dừng; màn không còn (đổi quyền) => từ đầu', () => {
     const segs = journeySegments(FULL_JOURNEY, TOURS, viewer('admin'));
     const r = (tourId: string, step: number) => ({ journeyId: FULL_JOURNEY.id, tourId, step, at: 1 });
-    expect(resumePosition(segs, r('questions', 2), true, FULL_JOURNEY.id)).toEqual({ seg: 5, step: 2 });
+    expect(resumePosition(segs, r('questions', 2), true, FULL_JOURNEY.id)).toEqual({ seg: 6, step: 2 });
     const member = journeySegments(FULL_JOURNEY, TOURS, viewer('member'));
-    expect(resumePosition(member, r('questions', 2), true, FULL_JOURNEY.id)).toEqual({ seg: 4, step: 2 });
+    expect(resumePosition(member, r('questions', 2), true, FULL_JOURNEY.id)).toEqual({ seg: 5, step: 2 });
     expect(resumePosition(member, r('ai-setup', 1), true, FULL_JOURNEY.id)).toBeNull();
     expect(resumePosition(segs, r('plans', 1), true, 'khac')).toBeNull();
     expect(resumePosition(segs, null, true, FULL_JOURNEY.id)).toBeNull();

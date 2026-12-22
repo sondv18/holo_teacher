@@ -28,17 +28,17 @@ export default function Slides() {
         actions={
           <>
             <Link to="/slides/new">
-              <Button variant="outline">{t('+ Tạo slide')}</Button>
+              <Button data-tour="slides-new" variant="outline">{t('+ Tạo slide')}</Button>
             </Link>
             <Link to="/slides/new?ai=1">
-              <Button variant="ai">
+              <Button data-tour="slides-ai" variant="ai">
                 <Sparkles size={16} /> {t('AI tạo slide')}
               </Button>
             </Link>
           </>
         }
       />
-      <Card title={t('Slide mẫu')} className="mb-4">
+      <Card title={t('Slide mẫu')} className="mb-4" tour="slides-themes">
         <p className="mb-3 text-sm text-slate-500">{t('Chọn một mẫu để bắt đầu. Bộ slide mới có sẵn khung 4 hoạt động; đổi mẫu bất cứ lúc nào khi soạn.')}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {SLIDE_THEMES.map((th) => (
@@ -50,7 +50,7 @@ export default function Slides() {
           ))}
         </div>
       </Card>
-      <Input className="mb-4 max-w-sm" placeholder={t('Tìm theo tên bộ slide…')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input data-tour="slides-search" className="mb-4 max-w-sm" placeholder={t('Tìm theo tên bộ slide…')} value={q} onChange={(e) => setQ(e.target.value)} />
       {!list.data ? (
         <Loading />
       ) : list.data.length === 0 ? (
@@ -58,7 +58,7 @@ export default function Slides() {
           {t('Mở một giáo án đã soạn rồi bấm "Tạo slide từ giáo án", hoặc chọn một slide mẫu ở trên.')}
         </Empty>
       ) : (
-        <Card>
+        <Card tour="slides-list">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-slate-500">
               <tr>

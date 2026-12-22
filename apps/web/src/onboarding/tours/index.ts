@@ -171,6 +171,49 @@ const plans: TourDef = {
   ],
 };
 
+const slides: TourDef = {
+  id: 'slides',
+  title: 'Slide bài giảng',
+  screen: 'Slide bài giảng',
+  summary: 'Dựng slide từ giáo án, chọn mẫu giao diện, trình chiếu ngay hoặc tải PowerPoint.',
+  routes: ['/slides'],
+  perms: ['content.use'],
+  steps: [
+    {
+      target: 'slides-new',
+      route: '/slides',
+      title: 'Tạo bộ slide',
+      body: 'Tạo bộ slide cho một bài học. Trong trang soạn, bấm Dựng từ giáo án: mỗi hoạt động của giáo án thành slide, việc của học sinh hiện trên slide, việc của giáo viên vào ghi chú. Không cần AI. Ở trang giáo án cũng có nút Tạo slide từ giáo án.',
+      side: 'bottom',
+    },
+    {
+      target: 'slides-ai',
+      title: 'AI tạo slide',
+      body: 'Khi đã bật AI: AI soạn bản nháp bộ slide theo bài học để bạn duyệt và sửa trước khi dùng.',
+      side: 'bottom',
+    },
+    {
+      target: 'slides-themes',
+      title: 'Slide mẫu',
+      body: 'Bấm một mẫu giao diện để bắt đầu bộ slide có sẵn khung 4 hoạt động. Đổi mẫu bất cứ lúc nào khi soạn.',
+      side: 'top',
+    },
+    {
+      target: 'slides-search',
+      title: 'Tìm bộ slide',
+      body: 'Gõ tên bộ slide để tìm lại bộ đã soạn.',
+      side: 'bottom',
+    },
+    {
+      target: 'slides-list',
+      optional: true, // chỉ có khi đã có bộ slide
+      title: 'Bộ slide đã soạn',
+      body: 'Mỗi dòng ghi môn, lớp, số slide, mẫu và nguồn (soạn tay, từ giáo án, AI). Bấm tên để mở: thêm, sửa slide, chèn câu trắc nghiệm từ ngân hàng, ghi chú cho giáo viên, rồi Trình chiếu hoặc tải PowerPoint.',
+      side: 'top',
+    },
+  ],
+};
+
 const questions: TourDef = {
   id: 'questions',
   title: 'Ngân hàng câu hỏi',
@@ -328,17 +371,17 @@ const classes: TourDef = {
 };
 
 // Bản 0.1.0 là bản đầu tiên: chưa có tour "Có gì mới" (thêm TourDef có whatsNewVersion khi phát hành bản sau).
-export const TOURS: TourDef[] = [welcome, aiSetup, catalog, library, plans, questions, exams, worksheets, lessonHub, classes];
+export const TOURS: TourDef[] = [welcome, aiSetup, catalog, library, plans, slides, questions, exams, worksheets, lessonHub, classes];
 
 /**
  * Hành trình đầy đủ theo thứ tự công việc của giáo viên: cài đặt AI → chương trình → học liệu sẵn có → giáo án →
- * câu hỏi → đề → phiếu → làm tất cả từ một bài → lớp học. Giáo viên (member) không có màn Cài đặt AI.
+ * slide bài giảng → câu hỏi → đề → phiếu → làm tất cả từ một bài → lớp học. Giáo viên (member) không có màn Cài đặt AI.
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt AI, chương trình, giáo án tới câu hỏi, đề kiểm tra và phiếu bài tập.',
-  tourIds: ['welcome', 'ai-setup', 'catalog', 'library', 'plans', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes'],
+  tourIds: ['welcome', 'ai-setup', 'catalog', 'library', 'plans', 'slides', 'questions', 'exams', 'worksheets', 'lesson-hub', 'classes'],
   // Mỗi giáo viên tự soạn học liệu của mình => tự hiện lần đầu cho mọi vai trò.
   autoStartRoles: ['owner', 'admin', 'member'],
 };

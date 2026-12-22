@@ -104,6 +104,24 @@ const en: Record<string, string> = {
     'Enter the goal, organisation, output and duration of each activity; the total is checked against the lesson length.',
   'Xuất Word, in hoặc lưu PDF': 'Export to Word, print or save as PDF',
   'Lưu rồi tải Word, hoặc mở bản in A4 và chọn "Lưu thành PDF" trong hộp thoại in.': 'Save, then download Word, or open the A4 print view and choose "Save as PDF" in the print dialog.',
+  // Tour: Slide bài giảng
+  'Slide bài giảng': 'Lesson slides',
+  'Dựng slide từ giáo án, chọn mẫu giao diện, trình chiếu ngay hoặc tải PowerPoint.':
+    'Build slides from a lesson plan, pick a design, present straight away or download PowerPoint.',
+  'Tạo bộ slide': 'Create a slide deck',
+  'Tạo bộ slide cho một bài học. Trong trang soạn, bấm Dựng từ giáo án: mỗi hoạt động của giáo án thành slide, việc của học sinh hiện trên slide, việc của giáo viên vào ghi chú. Không cần AI. Ở trang giáo án cũng có nút Tạo slide từ giáo án.':
+    'Create a deck for a lesson. In the editor, click Build from lesson plan: each activity of the plan becomes slides, student tasks go on the slide and teacher tasks into the notes. No AI needed. The lesson plan page also has a Create slides from lesson plan button.',
+  'AI tạo slide': 'AI slides',
+  'Khi đã bật AI: AI soạn bản nháp bộ slide theo bài học để bạn duyệt và sửa trước khi dùng.':
+    'With AI turned on: AI drafts a deck for the lesson for you to review and edit before use.',
+  'Slide mẫu': 'Slide designs',
+  'Bấm một mẫu giao diện để bắt đầu bộ slide có sẵn khung 4 hoạt động. Đổi mẫu bất cứ lúc nào khi soạn.':
+    'Click a design to start a deck with a ready-made 4-activity outline. You can change the design at any time while editing.',
+  'Tìm bộ slide': 'Find a deck',
+  'Gõ tên bộ slide để tìm lại bộ đã soạn.': 'Type a deck name to find one you made.',
+  'Bộ slide đã soạn': 'Your decks',
+  'Mỗi dòng ghi môn, lớp, số slide, mẫu và nguồn (soạn tay, từ giáo án, AI). Bấm tên để mở: thêm, sửa slide, chèn câu trắc nghiệm từ ngân hàng, ghi chú cho giáo viên, rồi Trình chiếu hoặc tải PowerPoint.':
+    'Each row shows subject, grade, number of slides, design and source (manual, from a lesson plan, AI). Click the name to open it: add or edit slides, insert multiple-choice questions from the bank, add teacher notes, then Present or download PowerPoint.',
   // Tour: Ngân hàng câu hỏi
   'Ngân hàng câu hỏi': 'Question bank',
   'Thêm câu, nhập từ Excel / Word, AI gợi ý câu theo bài.': 'Add questions, import from Excel / Word, get AI suggestions per lesson.',
