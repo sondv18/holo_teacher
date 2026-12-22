@@ -1,6 +1,6 @@
 {
   "name": "holo-teacher",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "HOLO Teacher - trợ lý AI cho giáo viên: soạn giáo án, ngân hàng câu hỏi, đề thi, phiếu bài tập, kho học liệu; chạy trên máy hoặc trên VPS",
