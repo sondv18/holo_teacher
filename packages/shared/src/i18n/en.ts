@@ -333,7 +333,7 @@ export const EN: Record<string, string> = {
   'Khối': 'Grade',
   'Năm học': 'School year',
   'Lưu trữ lớp (năm học đã kết thúc)': 'Archive class (school year has ended)',
-  'Chào thầy cô {name}!': 'Hello, {name}!',
+  'Xin chào, {name}!': 'Hello, {name}!',
   'Chọn bài → giáo án, phiếu, câu hỏi, đề': 'Pick a lesson → plan, worksheet, questions, test',
   'Soạn giáo án': 'Write a lesson plan',
   'Mẫu 4 hoạt động, xuất Word / PDF': '4-activity template, Word / PDF export',

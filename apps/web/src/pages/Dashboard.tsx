@@ -58,7 +58,7 @@ export default function Dashboard() {
   if (!d || !mode)
     return (
       <div>
-        <PageHeader title={t('Chào thầy cô {name}!', { name: me.fullName })} />
+        <PageHeader title={t('Xin chào, {name}!', { name: me.fullName })} />
         {start}
         <Loading />
       </div>
@@ -66,7 +66,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        title={t('Chào thầy cô {name}!', { name: me.fullName })}
+        title={t('Xin chào, {name}!', { name: me.fullName })}
         subtitle={
           <span className="inline-flex items-center gap-2">
             <Sparkles size={14} /> {t(mode.label)} <Badge color={d.aiMode === 'off' ? 'slate' : 'violet'}>{t(mode.hint)}</Badge>
