@@ -6,7 +6,7 @@ import { Dices, Pencil, Trash2, Upload } from 'lucide-react';
 import { classAvatars, type ClassDto, type StudentDto } from '@teacher/shared';
 import { Avatar, AvatarPicker } from '../components/Avatar.tsx';
 import { api, download, errMsg } from '../lib/api.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { toast } from '../lib/store.ts';
 import { fileToBase64 } from '../lib/teacher.ts';
 import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, cx } from '../components/ui.tsx';
@@ -270,7 +270,7 @@ function ImportStudents({ classId, onClose, onDone }: { classId: string; onClose
                   <td className="p-1.5">{s.ref}</td>
                   <td className="p-1.5 font-medium">{s.fullName}</td>
                   <td className="p-1.5">{t(GENDER[s.gender] ?? '')}</td>
-                  <td className="p-1.5">{s.birthDate}</td>
+                  <td className="p-1.5">{viDates(s.birthDate)}</td>
                   <td className="p-1.5">{s.parentName}</td>
                   <td className="p-1.5">{s.parentPhone}</td>
                   <td className="p-1.5">{s.duplicate && <Badge color="amber">{t('Đã có')}</Badge>}</td>
