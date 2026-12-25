@@ -7,6 +7,7 @@ import { AiCliSettingsInput, AiProviderInput, ChangePasswordInput, LoginInput, S
 import type { Actor, AppContext } from '../core/context.ts';
 import { conflict, forbidden, unauthorized } from '../core/errors.ts';
 import * as auth from '../app/auth.ts';
+import { resetTopPassword, topAccounts } from '../app/recovery.ts';
 import * as org from '../app/org.ts';
 import * as providers from '../ai/providers.ts';
 import * as cli from '../ai/cli/index.ts';
@@ -41,6 +42,16 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   app.post(`${P}/launcher/backup`, async () => {
     if (!auth.isSetupDone(ctx)) return { ok: false };
     return { ok: true, file: path.basename(createBackup(ctx.db, backupOptions(ctx.opts.dataDir), 'thu-cong')) };
+  });
+  // Đặt lại mật khẩu khi chủ quên (biểu tượng cạnh đồng hồ). Danh sách dạng văn bản: mỗi dòng tên đăng nhập<TAB>họ tên.
+  app.get(`${P}/launcher/accounts`, async (_req, reply) => {
+    const list = auth.isSetupDone(ctx) ? topAccounts(ctx) : [];
+    return reply.type('text/plain; charset=utf-8').send(list.map((a) => `${a.username}\t${a.fullName.replace(/\s+/g, ' ')}\n`).join(''));
+  });
+  app.post(`${P}/launcher/reset-password`, async (req) => {
+    const b = (req.body ?? {}) as { username?: unknown; password?: unknown };
+    resetTopPassword(ctx, String(b.username ?? ''), String(b.password ?? ''), 'launcher');
+    return { ok: true };
   });
   app.post(`${P}/launcher/shutdown`, async (_req, reply) => {
     if (auth.isSetupDone(ctx)) {
